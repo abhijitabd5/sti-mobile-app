@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 
 class AppTheme {
   // Primary color scheme
-  static const Color primaryColor = Color(0xFF1976D2); // Blue
-  static const Color secondaryColor = Color(0xFF03DAC6); // Teal
-  static const Color errorColor = Color(0xFFB00020);
-  static const Color warningColor = Color(0xFFFF9800);
-  static const Color successColor = Color(0xFF4CAF50);
+  static const Color primaryColor = AppColors.primary;
   
   // Light theme
   static ThemeData get lightTheme {
     final ColorScheme colorScheme = ColorScheme.fromSeed(
       seedColor: primaryColor,
       brightness: Brightness.light,
+      surface: const Color(0xFFF8FAFC), // _lightBg
     );
     
     return ThemeData(
@@ -140,6 +138,7 @@ class AppTheme {
     final ColorScheme colorScheme = ColorScheme.fromSeed(
       seedColor: primaryColor,
       brightness: Brightness.dark,
+      surface: const Color(0xFF0B1120), // _darkBg
     );
     
     return ThemeData(

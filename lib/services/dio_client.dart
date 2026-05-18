@@ -184,18 +184,18 @@ class PaginatedResponse<T> {
         .map((item) => fromJsonT(item as Map<String, dynamic>))
         .toList();
     
-    final meta = json['meta'] ?? json;
-    final currentPage = meta['current_page'] ?? 1;
-    final lastPage = meta['last_page'] ?? 1;
+    final meta = json['meta'] ?? json['pagination'] ?? json;
+    final currentPage = meta['current_page'] ?? meta['page'] ?? 1;
+    final lastPage = meta['last_page'] ?? meta['totalPages'] ?? 1;
     
     return PaginatedResponse<T>(
       data: dataList,
-      currentPage: currentPage,
-      lastPage: lastPage,
-      perPage: meta['per_page'] ?? dataList.length,
+      currentPage: currentPage is int ? currentPage : int.tryParse(currentPage.toString()) ?? 1,
+      lastPage: lastPage is int ? lastPage : int.tryParse(lastPage.toString()) ?? 1,
+      perPage: meta['per_page'] ?? meta['limit'] ?? dataList.length,
       total: meta['total'] ?? dataList.length,
-      hasNextPage: currentPage < lastPage,
-      hasPreviousPage: currentPage > 1,
+      hasNextPage: meta['hasNext'] ?? (currentPage < lastPage),
+      hasPreviousPage: meta['hasPrev'] ?? (currentPage > 1),
     );
   }
 }

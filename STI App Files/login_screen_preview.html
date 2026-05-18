@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Screen — Refactored</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg:        #F8FAFC;
+    --surface:   #FFFFFF;
+    --border:    #E2E8F0;
+    --bg-field:  #F8FAFC;
+    --text1:     #0F172A;
+    --text2:     #334155;
+    --text3:     #64748B;
+    --text4:     #94A3B8;
+    --primary:   #2563EB;
+    --error:     #DC2626;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #E9EEF5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px;
+    gap: 40px;
+  }
+
+  /* ── Top bar ── */
+  .top-bar {
+    display: flex; gap: 16px; align-items: center;
+    background: white; border-radius: 100px;
+    padding: 8px 16px; border: 1px solid #E2E8F0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .top-bar span { font-size: 13px; font-weight: 500; color: #64748B; }
+  .mode-btn {
+    padding: 5px 14px; border-radius: 100px; border: none;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn.active   { background: #0F172A; color: white; }
+  .mode-btn.inactive { background: #F1F5F9; color: #64748B; }
+
+  /* ── Phone frame ── */
+  .frames { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+
+  .frame-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .frame-label {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase; color: #64748B;
+  }
+
+  .phone {
+    width: 320px;
+    background: var(--bg);
+    border-radius: 40px;
+    border: 8px solid #1C1C1E;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.05);
+    overflow: hidden;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .phone.dark-phone {
+    --bg:       #0B1120;
+    --surface:  #131C30;
+    --border:   #1E2D45;
+    --bg-field: #0B1120;
+    --text1:    #F1F5F9;
+    --text2:    #CBD5E1;
+    --text3:    #94A3B8;
+    --text4:    #475569;
+  }
+
+  /* notch */
+  .notch {
+    width: 90px; height: 26px;
+    background: #1C1C1E; border-radius: 0 0 18px 18px;
+    margin: 0 auto;
+    position: relative; z-index: 2;
+  }
+
+  .screen {
+    background: var(--bg);
+    min-height: 620px;
+    padding: 0 0 32px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: background 0.3s;
+  }
+
+  /* status bar */
+  .status-bar {
+    width: 100%; display: flex;
+    justify-content: space-between;
+    padding: 6px 20px 2px;
+    font-size: 10px; font-weight: 600;
+    color: var(--text1);
+    transition: color 0.3s;
+  }
+
+  /* content area */
+  .content {
+    width: 100%;
+    padding: 20px 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ── Brand ── */
+  .brand { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+
+  .logo-mark {
+    width: 52px; height: 52px;
+    background: #2563EB;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  .app-name {
+    font-size: 18px; font-weight: 700;
+    color: var(--text1); letter-spacing: -0.4px;
+    transition: color 0.3s;
+  }
+  .app-role {
+    font-size: 12px; font-weight: 500;
+    color: var(--text3); letter-spacing: 0.1px;
+    transition: color 0.3s;
+    margin-top: -4px;
+  }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    margin-top: 22px;
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 18px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .card-title {
+    font-size: 14px; font-weight: 600;
+    color: var(--text1); letter-spacing: -0.1px;
+    transition: color 0.3s;
+  }
+  .card-sub {
+    font-size: 11.5px; color: var(--text3);
+    margin-top: 3px; line-height: 1.5;
+    transition: color 0.3s;
+  }
+
+  /* ── Fields ── */
+  .field-group { margin-top: 16px; }
+  .field-group + .field-group { margin-top: 12px; }
+
+  .field-lbl {
+    font-size: 11px; font-weight: 500;
+    color: var(--text3); margin-bottom: 5px;
+    letter-spacing: 0.1px;
+    transition: color 0.3s;
+  }
+
+  .field-box {
+    width: 100%; height: 42px;
+    background: var(--bg-field);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center;
+    padding: 0 12px; gap: 8px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .field-box.focused { border-color: #2563EB; border-width: 1.5px; }
+  .field-box.error   { border-color: #DC2626; }
+
+  .field-icon { font-size: 14px; color: var(--text3); flex-shrink: 0; transition: color 0.3s; }
+  .field-text { font-size: 13px; font-weight: 500; color: var(--text1); flex: 1; transition: color 0.3s; }
+  .field-placeholder { font-size: 13px; color: var(--text4); flex: 1; transition: color 0.3s; }
+  .field-eye  { font-size: 14px; color: var(--text3); cursor: pointer; transition: color 0.3s; }
+
+  .field-error {
+    font-size: 10px; font-weight: 500;
+    color: #DC2626; margin-top: 4px;
+  }
+
+  /* ── Button ── */
+  .btn {
+    width: 100%; height: 44px;
+    background: #2563EB;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 18px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn span {
+    font-size: 14px; font-weight: 600;
+    color: white; letter-spacing: -0.1px;
+  }
+  .btn.loading { opacity: 0.6; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Footer ── */
+  .footer { margin-top: 18px; text-align: center; }
+  .footer p {
+    font-size: 10px; color: var(--text4);
+    transition: color 0.3s;
+    line-height: 1.7;
+  }
+
+  /* ── Error snackbar ── */
+  .snackbar {
+    width: calc(100% - 32px);
+    background: #DC2626;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex; align-items: flex-start; gap: 8px;
+    margin: 12px 16px 0;
+  }
+  .snackbar p { font-size: 11px; color: white; font-weight: 500; line-height: 1.4; }
+
+  /* ── Annotations ── */
+  .annotation-wrap {
+    width: 320px;
+    position: relative;
+  }
+
+  /* ── Change log ── */
+  .changelog {
+    width: 100%; max-width: 700px;
+    background: white; border-radius: 16px;
+    border: 1px solid #E2E8F0;
+    overflow: hidden;
+  }
+  .changelog-header {
+    padding: 16px 20px; border-bottom: 1px solid #E2E8F0;
+    font-size: 13px; font-weight: 700; color: #0F172A;
+    letter-spacing: -0.1px;
+  }
+  .change-row {
+    display: flex; gap: 12px; padding: 12px 20px;
+    border-bottom: 1px solid #F1F5F9; align-items: flex-start;
+  }
+  .change-row:last-child { border-bottom: none; }
+  .change-pill {
+    padding: 2px 8px; border-radius: 100px;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.4px; white-space: nowrap; flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .removed { background: #FEF2F2; color: #DC2626; }
+  .added   { background: #F0FDF4; color: #15803D; }
+  .changed { background: #EFF6FF; color: #1D4ED8; }
+  .change-text { font-size: 12.5px; color: #334155; line-height: 1.6; }
+  .change-text code {
+    font-family: monospace; font-size: 11px;
+    background: #F1F5F9; padding: 1px 5px; border-radius: 4px; color: #7C3AED;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>Login Screen — Refactored</span>
+</div>
+
+<div class="frames">
+
+  <!-- ── Light Mode ── -->
+  <div class="frame-wrap">
+    <p class="frame-label">Light Mode</p>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>●●●</span>
+        </div>
+        <div class="content">
+
+          <!-- Brand -->
+          <div class="brand">
+            <div class="logo-mark">🏗</div>
+            <p class="app-name">Earth Movers Academy</p>
+            <p class="app-role">Admin Panel</p>
+          </div>
+
+          <!-- Card -->
+          <div class="card">
+            <p class="card-title">Sign in to your account</p>
+            <p class="card-sub">Enter your registered mobile number and password.</p>
+
+            <div class="field-group">
+              <p class="field-lbl">Mobile Number or Username</p>
+              <div class="field-box focused">
+                <span class="field-icon">👤</span>
+                <span class="field-text">9876543210</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <p class="field-lbl">Password</p>
+              <div class="field-box">
+                <span class="field-icon">🔒</span>
+                <span class="field-text">••••••••</span>
+                <span class="field-eye">👁</span>
+              </div>
+            </div>
+
+            <div class="btn">
+              <span>Sign In</span>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="footer">
+            <p>v1.0.0</p>
+            <p>© 2026 Earth Movers Academy</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Dark Mode ── -->
+  <div class="frame-wrap">
+    <p class="frame-label">Dark Mode</p>
+    <div class="phone dark-phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>●●●</span>
+        </div>
+        <div class="content">
+
+          <div class="brand">
+            <div class="logo-mark">🏗</div>
+            <p class="app-name">Earth Movers Academy</p>
+            <p class="app-role">Admin Panel</p>
+          </div>
+
+          <div class="card">
+            <p class="card-title">Sign in to your account</p>
+            <p class="card-sub">Enter your registered mobile number and password.</p>
+
+            <div class="field-group">
+              <p class="field-lbl">Mobile Number or Username</p>
+              <div class="field-box focused">
+                <span class="field-icon">👤</span>
+                <span class="field-placeholder">Enter mobile number or username</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <p class="field-lbl">Password</p>
+              <div class="field-box error">
+                <span class="field-icon">🔒</span>
+                <span class="field-text">••••</span>
+                <span class="field-eye">👁</span>
+              </div>
+              <p class="field-error">Password must be at least 6 characters</p>
+            </div>
+
+            <div class="btn">
+              <span>Sign In</span>
+            </div>
+          </div>
+
+          <div class="footer">
+            <p>v1.0.0</p>
+            <p>© 2026 Earth Movers Academy</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Loading State ── -->
+  <div class="frame-wrap">
+    <p class="frame-label">Loading State</p>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>●●●</span>
+        </div>
+        <div class="content">
+
+          <div class="brand">
+            <div class="logo-mark">🏗</div>
+            <p class="app-name">Earth Movers Academy</p>
+            <p class="app-role">Admin Panel</p>
+          </div>
+
+          <div class="card">
+            <p class="card-title">Sign in to your account</p>
+            <p class="card-sub">Enter your registered mobile number and password.</p>
+
+            <div class="field-group">
+              <p class="field-lbl">Mobile Number or Username</p>
+              <div class="field-box">
+                <span class="field-icon">👤</span>
+                <span class="field-text">9876543210</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <p class="field-lbl">Password</p>
+              <div class="field-box">
+                <span class="field-icon">🔒</span>
+                <span class="field-text">••••••••</span>
+                <span class="field-eye">👁</span>
+              </div>
+            </div>
+
+            <div class="btn loading">
+              <div class="spinner"></div>
+            </div>
+          </div>
+
+          <div class="footer">
+            <p>v1.0.0</p>
+            <p>© 2026 Earth Movers Academy</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── What Changed ── -->
+<div class="changelog">
+  <div class="changelog-header">What Changed — Old vs New</div>
+
+  <div class="change-row">
+    <span class="change-pill removed">Removed</span>
+    <p class="change-text">Dark gradient background with three layered colors (<code>#0B1220 → #102542 → #1A3B66</code>). Replaced with plain <code>AppColors.background(context)</code> — works in both light and dark mode automatically.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill removed">Removed</span>
+    <p class="change-text">Two glowing orbs (<code>RadialGradient</code> circles positioned absolutely). Purely decorative, added visual noise, and had no dark mode handling.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill removed">Removed</span>
+    <p class="change-text">Glassmorphism card (<code>Colors.white.withOpacity(0.10)</code> + semi-transparent border). Replaced with a clean <code>AppColors.surface(context)</code> card with a solid <code>AppColors.border(context)</code> border.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill removed">Removed</span>
+    <p class="change-text">Gradient + glow box-shadow on the logo icon container. Replaced with a flat <code>AppColors.primary</code> background — no shadow, no gradient.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill removed">Removed</span>
+    <p class="change-text">All hardcoded hex values on text and icons (<code>Colors.white.withOpacity(0.85)</code>, <code>Colors.white.withOpacity(0.58)</code>, etc.). None of these work in dark mode.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill removed">Removed</span>
+    <p class="change-text">Custom <code>InputDecoration</code> with white opacity colors baked in. Replaced with the shared <code>_fieldDecoration()</code> method using <code>AppColors</code> accessors.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill added">Added</span>
+    <p class="change-text">Full dark mode support. Every color now uses <code>AppColors.*(context)</code> — background, surface, border, text, field fill, error color all adapt automatically.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill added">Added</span>
+    <p class="change-text">All text now uses <code>AppTextStyles.*</code> — heading, subheading, description, label, infoValue, metadata, warningCritical. No hardcoded <code>TextStyle(fontSize:...)</code> anywhere.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill added">Added</span>
+    <p class="change-text">Snackbar now styled with <code>AppTextStyles.description</code>, floating behavior, rounded corners, and proper margin — consistent with the rest of the app.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill changed">Changed</span>
+    <p class="change-text">Button text changed from <code>"Sign In Securely"</code> with an arrow icon to a clean <code>"Sign In"</code> using <code>AppTextStyles.subheading</code>. Less marketing, more functional.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill changed">Changed</span>
+    <p class="change-text">Card structure: was <code>DecoratedBox → Padding → Form</code> with manual border opacities. Now <code>Container</code> with <code>AppColors.surface</code> + <code>AppColors.border</code> — clean and theme-aware.</p>
+  </div>
+
+  <div class="change-row">
+    <span class="change-pill changed">Changed</span>
+    <p class="change-text">Footer copyright year now uses <code>DateTime.now().year</code> instead of hardcoded <code>2026</code> — never goes stale.</p>
+  </div>
+
+</div>
+
+</body>
+</html>

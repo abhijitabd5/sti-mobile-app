@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earth Movers Academy — Typography System</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #F8FAFC;
+    color: #0F172A;
+    padding: 32px 24px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .page-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748B;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .page-heading {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 15px;
+    color: #475569;
+    margin-bottom: 40px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #94A3B8;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .style-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  .style-meta {
+    min-width: 110px;
+    padding-top: 2px;
+  }
+
+  .style-name {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #2563EB;
+    margin-bottom: 3px;
+  }
+
+  .style-spec {
+    font-size: 10px;
+    color: #94A3B8;
+    line-height: 1.6;
+  }
+
+  .style-divider {
+    width: 1px;
+    background: #E2E8F0;
+    align-self: stretch;
+    min-height: 36px;
+  }
+
+  .style-demo {
+    flex: 1;
+  }
+
+  .style-where {
+    font-size: 11px;
+    color: #94A3B8;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* The actual demo text styles */
+  .t-heading    { font-size: 20px; font-weight: 700; color: #0F172A; letter-spacing: -0.4px; line-height: 1.3; }
+  .t-subheading { font-size: 16px; font-weight: 600; color: #0F172A; letter-spacing: -0.1px; line-height: 1.4; }
+  .t-description{ font-size: 14px; font-weight: 400; color: #334155; line-height: 1.65; }
+  .t-label      { font-size: 13px; font-weight: 500; color: #64748B; letter-spacing: 0.1px; line-height: 1.4; }
+  .t-info       { font-size: 13px; font-weight: 400; color: #2563EB; line-height: 1.6; }
+  .t-infovalue  { font-size: 14px; font-weight: 500; color: #0F172A; line-height: 1.4; }
+  .t-metadata   { font-size: 12px; font-weight: 400; color: #94A3B8; letter-spacing: 0.2px; line-height: 1.4; }
+  .t-amount     { font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.2px; line-height: 1.3; }
+  .t-warning    { font-size: 13px; font-weight: 500; color: #B45309; line-height: 1.4; }
+  .t-critical   { font-size: 13px; font-weight: 500; color: #DC2626; line-height: 1.4; }
+
+  /* Banners */
+  .info-banner {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: #EFF6FF; border-left: 3px solid #2563EB;
+    border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .info-banner .icon { color: #2563EB; font-size: 14px; margin-top: 1px; }
+  .info-banner p { font-size: 13px; color: #2563EB; line-height: 1.6; }
+
+  .warn-banner {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: #FFFBEB; border-left: 3px solid #B45309;
+    border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .warn-banner .icon { color: #B45309; font-size: 14px; margin-top: 1px; }
+  .warn-banner p { font-size: 13px; color: #B45309; line-height: 1.4; font-weight: 500; }
+
+  .crit-banner {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: #FEF2F2; border-left: 3px solid #DC2626;
+    border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .crit-banner .icon { color: #DC2626; font-size: 14px; margin-top: 1px; }
+  .crit-banner p { font-size: 13px; color: #DC2626; line-height: 1.4; font-weight: 500; }
+
+  /* Mock screens */
+  .mock {
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .mock-bar {
+    background: white;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .mock-bar-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #E2E8F0;
+  }
+
+  .mock-body { padding: 16px; }
+
+  .label-value-row {
+    display: flex; gap: 8px; padding: 6px 0;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .label-value-row:last-child { border-bottom: none; }
+  .lv-label { width: 140px; flex-shrink: 0; }
+  .lv-value { flex: 1; }
+
+  .student-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px; background: #F8FAFC;
+    border: 1px solid #E2E8F0; border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 20px;
+    background: #2563EB; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .card-content { flex: 1; }
+  .card-right { text-align: right; flex-shrink: 0; }
+
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 100px;
+    font-size: 11px; font-weight: 600;
+  }
+  .chip-green  { background: #F0FDF4; color: #15803D; }
+  .chip-amber  { background: #FFFBEB; color: #B45309; }
+  .chip-red    { background: #FEF2F2; color: #DC2626; }
+  .chip-blue   { background: #EFF6FF; color: #1D4ED8; }
+  .chip-slate  { background: #F1F5F9; color: #475569; }
+
+  .quick-ref {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .quick-ref th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #94A3B8;
+    padding: 8px 12px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .quick-ref td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #F1F5F9;
+    vertical-align: middle;
+  }
+  .quick-ref tr:last-child td { border-bottom: none; }
+  .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #7C3AED; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; border: 1px solid rgba(0,0,0,0.08); }
+
+  .rule-box {
+    background: #0F172A;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+  }
+  .rule-box code {
+    display: block;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .rule-green { color: #4ADE80; }
+  .rule-red   { color: #F87171; }
+  .rule-gray  { color: #64748B; }
+  .rule-white { color: #E2E8F0; }
+  .rule-yellow{ color: #FCD34D; }
+</style>
+</head>
+<body>
+
+<p class="page-title">Earth Movers Training Academy</p>
+<h1 class="page-heading">Typography System</h1>
+<p class="page-sub">Semantic text roles. Use these for every screen. No exceptions.</p>
+
+<!-- ─── STYLE DEFINITIONS ─── -->
+<p class="section-title">The 8 Text Roles</p>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Heading</div>
+    <div class="style-spec">20px · 700<br>Slate 900</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-heading">Certificate Management</p>
+    <p class="style-where">AppBar title · Screen name · Major section header · Dialog title</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Subheading</div>
+    <div class="style-spec">16px · 600<br>Slate 900</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-subheading">John Doe</p>
+    <p class="style-where">Card title · List item primary name · Enquiry name · Transaction category</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Description</div>
+    <div class="style-spec">14px · 400<br>Slate 700</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-description">Manage all student enrollments, track progress, and issue certificates from this screen.</p>
+    <p class="style-where">Below a heading · Empty state message · Second line in a list item · Dialog body</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Label</div>
+    <div class="style-spec">13px · 500<br>Slate 500</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-label">Enrollment Date :</p>
+    <p class="style-where">Above a TextField (form style) · Left key in a key-value row (detail style)</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Info</div>
+    <div class="style-spec">13px · 400<br>Blue 600</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-info">Only one template can be set as default. Setting a new default will automatically remove the previous one.</p>
+    <p class="style-where">Explains "what does this do" · Helper text under complex fields · Feature hints. Always inside an InfoBanner widget.</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Info Value</div>
+    <div class="style-spec">14px · 500<br>Slate 900</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-infovalue">15 Jan 2025</p>
+    <p class="style-where">The data value beside or below a Label. Dates, names, statuses, methods, IDs.</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Metadata</div>
+    <div class="style-spec">12px · 400<br>Slate 400</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-metadata">CERT-2501-STI202500001-5-AB3D · Created 2 hours ago</p>
+    <p class="style-where">Timestamps · Certificate numbers · Verification codes · "Updated by" audit text</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Amount</div>
+    <div class="style-spec">16px · 700<br>Slate 900</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-amount">₹15,000</p>
+    <p class="style-where">Transaction amounts · Dashboard totals · Fees on student cards. Always prominent.</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Warning</div>
+    <div class="style-spec">13px · 500<br>Amber 700</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-warning">Due ₹9,280 · Payment Pending · Enrollment Aborted</p>
+    <p class="style-where">Needs attention but not blocking. Due fees · Unread enquiries · Concerning status values.</p>
+  </div>
+</div>
+
+<div class="style-row">
+  <div class="style-meta">
+    <div class="style-name">Warning Critical</div>
+    <div class="style-spec">13px · 500<br>Red 600</div>
+  </div>
+  <div class="style-divider"></div>
+  <div class="style-demo">
+    <p class="t-critical">Mobile number is required · Certificate Revoked · Action failed</p>
+    <p class="style-where">Blocking errors. Form validation · Revoked certificates · Failed operations.</p>
+  </div>
+</div>
+
+<!-- ─── BANNERS ─── -->
+<p class="section-title" style="margin-top: 40px;">Banner Widgets</p>
+
+<div class="info-banner">
+  <span class="icon">ℹ</span>
+  <p>Setting a template as default will automatically remove the previous default. This affects all future certificates.</p>
+</div>
+
+<div class="warn-banner">
+  <span class="icon">⚠</span>
+  <p>Due ₹9,280 — Payment not completed for this enrollment.</p>
+</div>
+
+<div class="crit-banner">
+  <span class="icon">✕</span>
+  <p>Mobile number is required and must be 10 digits.</p>
+</div>
+
+<!-- ─── MOCK SCREENS ─── -->
+<p class="section-title" style="margin-top: 40px;">In Practice — Student List Card</p>
+
+<div class="student-card">
+  <div class="avatar">JD</div>
+  <div class="card-content">
+    <p class="t-subheading">John Doe</p>
+    <p class="t-description" style="margin-top: 2px;">JCB Excavator Training · Ongoing</p>
+    <p class="t-metadata" style="margin-top: 4px;">STI202500001 · Enrolled 15 Jan 2025</p>
+  </div>
+  <div class="card-right">
+    <p class="t-amount">₹15,000</p>
+    <p class="t-warning" style="margin-top: 2px;">Due ₹9,280</p>
+    <span class="chip chip-amber" style="margin-top: 6px; display: inline-flex;">Ongoing</span>
+  </div>
+</div>
+
+<div class="student-card">
+  <div class="avatar" style="background: #15803D;">RS</div>
+  <div class="card-content">
+    <p class="t-subheading">Rahul Singh</p>
+    <p class="t-description" style="margin-top: 2px;">Heavy Equipment Operation · Completed</p>
+    <p class="t-metadata" style="margin-top: 4px;">STI202500002 · Completed 20 Mar 2025</p>
+  </div>
+  <div class="card-right">
+    <p class="t-amount">₹50,000</p>
+    <p class="t-infovalue" style="margin-top: 2px; font-size: 13px; color: #15803D;">Paid ✓</p>
+    <span class="chip chip-green" style="margin-top: 6px; display: inline-flex;">Completed</span>
+  </div>
+</div>
+
+<p class="section-title" style="margin-top: 32px;">In Practice — Certificate Detail Screen</p>
+
+<div class="mock">
+  <div class="mock-bar">
+    <div class="mock-bar-dot"></div>
+    <span class="t-heading" style="font-size: 17px;">Certificate Details</span>
+  </div>
+  <div class="mock-body">
+    <div class="info-banner" style="margin-bottom: 14px;">
+      <span class="icon">ℹ</span>
+      <p>Revoking this certificate will make it invalid for public verification immediately.</p>
+    </div>
+    <div class="label-value-row">
+      <div class="lv-label"><span class="t-label">Certificate No :</span></div>
+      <div class="lv-value"><span class="t-metadata">CERT-2501-STI202500001-5-AB3D</span></div>
+    </div>
+    <div class="label-value-row">
+      <div class="lv-label"><span class="t-label">Student :</span></div>
+      <div class="lv-value"><span class="t-infovalue">John Doe</span></div>
+    </div>
+    <div class="label-value-row">
+      <div class="lv-label"><span class="t-label">Course :</span></div>
+      <div class="lv-value"><span class="t-infovalue">JCB Excavator Training</span></div>
+    </div>
+    <div class="label-value-row">
+      <div class="lv-label"><span class="t-label">Issue Date :</span></div>
+      <div class="lv-value"><span class="t-infovalue">15 Jan 2025</span></div>
+    </div>
+    <div class="label-value-row">
+      <div class="lv-label"><span class="t-label">Status :</span></div>
+      <div class="lv-value"><span class="t-critical">Revoked</span></div>
+    </div>
+    <div class="label-value-row">
+      <div class="lv-label"><span class="t-label">Verified :</span></div>
+      <div class="lv-value"><span class="t-metadata">5 times · Last 2 hours ago</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── QUICK REFERENCE ─── -->
+<p class="section-title" style="margin-top: 40px;">Quick Reference</p>
+
+<div class="card" style="padding: 0; overflow: hidden; margin-bottom: 32px;">
+  <table class="quick-ref">
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>Dart Class</th>
+        <th>Size · Weight</th>
+        <th>Color</th>
+        <th>Used For</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="t-heading" style="font-size: 14px;">Heading</td>
+        <td><code class="mono">AppTextStyles.heading</code></td>
+        <td>20 · 700</td>
+        <td><span class="swatch" style="background:#0F172A"></span>Slate 900</td>
+        <td>AppBar, page titles</td>
+      </tr>
+      <tr>
+        <td class="t-subheading" style="font-size: 14px;">Subheading</td>
+        <td><code class="mono">AppTextStyles.subheading</code></td>
+        <td>16 · 600</td>
+        <td><span class="swatch" style="background:#0F172A"></span>Slate 900</td>
+        <td>Card titles, list names</td>
+      </tr>
+      <tr>
+        <td class="t-description">Description</td>
+        <td><code class="mono">AppTextStyles.description</code></td>
+        <td>14 · 400</td>
+        <td><span class="swatch" style="background:#334155"></span>Slate 700</td>
+        <td>Supporting text, empty states</td>
+      </tr>
+      <tr>
+        <td class="t-label">Label</td>
+        <td><code class="mono">AppTextStyles.label</code></td>
+        <td>13 · 500</td>
+        <td><span class="swatch" style="background:#64748B"></span>Slate 500</td>
+        <td>Field labels, inline keys</td>
+      </tr>
+      <tr>
+        <td style="color: #2563EB; font-size: 13px;">Info</td>
+        <td><code class="mono">AppTextStyles.info</code></td>
+        <td>13 · 400</td>
+        <td><span class="swatch" style="background:#2563EB"></span>Blue 600</td>
+        <td>Feature hints, instructions</td>
+      </tr>
+      <tr>
+        <td class="t-infovalue">Info Value</td>
+        <td><code class="mono">AppTextStyles.infoValue</code></td>
+        <td>14 · 500</td>
+        <td><span class="swatch" style="background:#0F172A"></span>Slate 900</td>
+        <td>Data values beside a label</td>
+      </tr>
+      <tr>
+        <td class="t-metadata">Metadata</td>
+        <td><code class="mono">AppTextStyles.metadata</code></td>
+        <td>12 · 400</td>
+        <td><span class="swatch" style="background:#94A3B8"></span>Slate 400</td>
+        <td>IDs, timestamps, cert numbers</td>
+      </tr>
+      <tr>
+        <td class="t-amount">Amount</td>
+        <td><code class="mono">AppTextStyles.amount</code></td>
+        <td>16 · 700</td>
+        <td><span class="swatch" style="background:#0F172A"></span>Slate 900</td>
+        <td>₹ values, financial figures</td>
+      </tr>
+      <tr>
+        <td class="t-warning">Warning</td>
+        <td><code class="mono">AppTextStyles.warning</code></td>
+        <td>13 · 500</td>
+        <td><span class="swatch" style="background:#B45309"></span>Amber 700</td>
+        <td>Due fees, attention states</td>
+      </tr>
+      <tr>
+        <td class="t-critical">Warning Critical</td>
+        <td><code class="mono">AppTextStyles.warningCritical</code></td>
+        <td>13 · 500</td>
+        <td><span class="swatch" style="background:#DC2626"></span>Red 600</td>
+        <td>Validation errors, revoked</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ─── USAGE RULE ─── -->
+<p class="section-title">The Only Rule That Matters</p>
+<div class="rule-box">
+  <code>
+    <span class="rule-green">// ✅ Always do this</span><br>
+    <span class="rule-white">Text(</span><span class="rule-yellow">'John Doe'</span><span class="rule-white">, style: AppTextStyles.subheading)</span><br>
+    <span class="rule-white">Text(</span><span class="rule-yellow">'Due ₹9,280'</span><span class="rule-white">, style: AppTextStyles.warning)</span><br>
+    <span class="rule-white">Text(</span><span class="rule-yellow">'CERT-2501-...'</span><span class="rule-white">, style: AppTextStyles.metadata)</span><br>
+    <br>
+    <span class="rule-red">// ❌ Never do this — not even once</span><br>
+    <span class="rule-white">Text(</span><span class="rule-yellow">'John Doe'</span><span class="rule-white">, style: TextStyle(fontSize: </span><span class="rule-yellow">16</span><span class="rule-white">, fontWeight: FontWeight.bold))</span><br>
+    <span class="rule-white">Text(</span><span class="rule-yellow">'Due amount'</span><span class="rule-white">, style: TextStyle(color: Colors.orange))</span>
+  </code>
+</div>
+
+</body>
+</html>

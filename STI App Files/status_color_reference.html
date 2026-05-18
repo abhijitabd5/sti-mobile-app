@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earth Movers Academy — Status & Color System</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --border-light: #F1F5F9;
+    --text1: #0F172A;
+    --text2: #334155;
+    --text3: #64748B;
+    --text4: #94A3B8;
+    --primary: #2563EB;
+
+    --green-bg: #F0FDF4; --green-text: #15803D; --green-border: #BBF7D0;
+    --amber-bg: #FFFBEB; --amber-text: #B45309; --amber-border: #FDE68A;
+    --red-bg:   #FEF2F2; --red-text:   #DC2626; --red-border:   #FECACA;
+    --blue-bg:  #EFF6FF; --blue-text:  #1D4ED8; --blue-border:  #BFDBFE;
+    --gray-bg:  #F1F5F9; --gray-text:  #475569; --gray-border:  #CBD5E1;
+
+    --info-bg: #EFF6FF; --info-border: #2563EB; --info-text: #1D4ED8;
+    --warn-bg: #FFFBEB; --warn-border: #B45309; --warn-text: #B45309;
+    --crit-bg: #FEF2F2; --crit-border: #DC2626; --crit-text: #DC2626;
+
+    --code-bg: #0F172A;
+    --toggle-active: #2563EB;
+    --toggle-inactive: #E2E8F0;
+  }
+
+  body.dark {
+    --bg: #0B1120;
+    --surface: #131C30;
+    --border: #1E2D45;
+    --border-light: #172033;
+    --text1: #F1F5F9;
+    --text2: #CBD5E1;
+    --text3: #94A3B8;
+    --text4: #475569;
+
+    --green-bg: #052E16; --green-text: #4ADE80; --green-border: #14532D;
+    --amber-bg: #2D1B00; --amber-text: #FCD34D; --amber-border: #451A03;
+    --red-bg:   #2D0A0A; --red-text:   #F87171; --red-border:   #450A0A;
+    --blue-bg:  #0C1A3D; --blue-text:  #93C5FD; --blue-border:  #1E3A5F;
+    --gray-bg:  #1A2030; --gray-text:  #94A3B8; --gray-border:  #1E2D45;
+
+    --info-bg: #0C1A3D; --info-border: #1E3A5F; --info-text: #93C5FD;
+    --warn-bg: #2D1B00; --warn-border: #451A03; --warn-text: #FCD34D;
+    --crit-bg: #2D0A0A; --crit-border: #450A0A; --crit-text: #F87171;
+
+    --code-bg: #0F172A;
+    --toggle-active: #1D4ED8;
+    --toggle-inactive: #1E2D45;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text1);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 32px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+  .header-left p { font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+  .header-left h1 { font-size: 26px; font-weight: 700; color: var(--text1); letter-spacing: -0.5px; margin-bottom: 4px; }
+  .header-left span { font-size: 14px; color: var(--text2); }
+
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .theme-toggle:hover { border-color: var(--primary); color: var(--primary); }
+  .toggle-icon { font-size: 16px; }
+
+  /* ── Section ── */
+  .section { margin-bottom: 48px; }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text4);
+    margin-bottom: 16px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .card-title {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.4px;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 14px;
+  }
+
+  /* ── Badges ── */
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .badge-row-label { font-size: 12px; color: var(--text3); margin-bottom: 6px; font-weight: 500; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 600; line-height: 1.2;
+    border: 1px solid; white-space: nowrap;
+    transition: all 0.25s;
+  }
+  .badge svg, .badge .icon { font-size: 12px; }
+
+  .badge-sm { font-size: 10px; padding: 3px 7px; }
+  .badge-lg { font-size: 13px; padding: 5px 12px; }
+
+  .badge-green  { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+  .badge-amber  { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+  .badge-red    { background: var(--red-bg);   color: var(--red-text);   border-color: var(--red-border);   }
+  .badge-blue   { background: var(--blue-bg);  color: var(--blue-text);  border-color: var(--blue-border);  }
+  .badge-gray   { background: var(--gray-bg);  color: var(--gray-text);  border-color: var(--gray-border);  }
+
+  /* ── Toggle switch ── */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info { display: flex; align-items: center; gap: 10px; }
+  .toggle-entity { font-size: 14px; font-weight: 600; color: var(--text1); }
+  .toggle-sub    { font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+  .switch-wrap { display: flex; align-items: center; gap: 8px; }
+
+  .switch-input { display: none; }
+  .switch-track {
+    width: 40px; height: 22px; border-radius: 100px;
+    background: var(--toggle-inactive);
+    position: relative; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .switch-input:checked + .switch-track { background: var(--toggle-active); }
+  .switch-thumb {
+    position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: white; transition: left 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .switch-input:checked + .switch-track .switch-thumb { left: 21px; }
+
+  /* ── Chip toggle group ── */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-option {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text3);
+    transition: all 0.18s ease-out;
+    user-select: none;
+  }
+  .chip-option.selected-amber {
+    background: var(--amber-bg); color: var(--amber-text);
+    border-color: var(--amber-border); font-weight: 700; border-width: 1.5px;
+  }
+  .chip-option.selected-blue {
+    background: var(--blue-bg); color: var(--blue-text);
+    border-color: var(--blue-border); font-weight: 700; border-width: 1.5px;
+  }
+  .chip-option.selected-gray {
+    background: var(--gray-bg); color: var(--gray-text);
+    border-color: var(--gray-border); font-weight: 700; border-width: 1.5px;
+  }
+
+  /* ── Banners ── */
+  .banner {
+    display: flex; gap: 8px; align-items: flex-start;
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    border-left: 3px solid; transition: all 0.25s;
+  }
+  .banner-icon { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+  .banner p { font-size: 13px; line-height: 1.6; }
+
+  .banner-info  { background: var(--info-bg); border-color: var(--info-border); }
+  .banner-info  .banner-icon, .banner-info p  { color: var(--info-text); }
+  .banner-warn  { background: var(--warn-bg); border-color: var(--warn-border); }
+  .banner-warn  .banner-icon, .banner-warn p  { color: var(--warn-text); font-weight: 500; }
+  .banner-crit  { background: var(--crit-bg); border-color: var(--crit-border); }
+  .banner-crit  .banner-icon, .banner-crit p  { color: var(--crit-text); font-weight: 500; }
+
+  /* ── Color palette swatches ── */
+  .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .swatch-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .swatch-color { height: 56px; }
+  .swatch-info  { padding: 10px; }
+  .swatch-name  { font-size: 11px; font-weight: 600; color: var(--text1); }
+  .swatch-hex   { font-size: 10px; color: var(--text3); font-family: monospace; margin-top: 2px; }
+
+  /* ── Mock screen ── */
+  .mock-screen {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 16px;
+  }
+  .mock-topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 16px; display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .mock-title { font-size: 17px; font-weight: 700; color: var(--text1); }
+  .mock-body  { padding: 16px; }
+
+  .student-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .row-content { flex: 1; }
+  .row-right   { text-align: right; flex-shrink: 0; }
+
+  .name     { font-size: 15px; font-weight: 600; color: var(--text1); }
+  .sub-text { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .meta     { font-size: 11px; color: var(--text4); margin-top: 3px; }
+  .amount   { font-size: 15px; font-weight: 700; color: var(--text1); }
+  .due      { font-size: 12px; font-weight: 500; color: var(--amber-text); margin-top: 2px; }
+  .paid     { font-size: 12px; font-weight: 500; color: var(--green-text); margin-top: 2px; }
+
+  .divider  { border: none; border-top: 1px solid var(--border-light); margin: 8px 0; }
+
+  .lv-row   { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border-light); }
+  .lv-row:last-child { border-bottom: none; }
+  .lv-label { width: 140px; flex-shrink: 0; font-size: 13px; font-weight: 500; color: var(--text3); }
+  .lv-val   { font-size: 14px; font-weight: 500; color: var(--text1); }
+
+  /* ── Quick ref table ── */
+  .ref-table { width: 100%; border-collapse: collapse; }
+  .ref-table th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--text4);
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+  }
+  .ref-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); font-size: 13px; color: var(--text2); vertical-align: middle; }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 11.5px; color: #7C3AED; }
+
+  /* ── Code block ── */
+  .code-block {
+    background: var(--code-bg); border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 10px;
+  }
+  .code-block code { display: block; font-family: 'SF Mono', monospace; font-size: 12px; line-height: 1.9; }
+  .cg { color: #4ADE80; } /* green */
+  .cr { color: #F87171; } /* red */
+  .cy { color: #FCD34D; } /* yellow string */
+  .cw { color: #E2E8F0; } /* white */
+  .cb { color: #93C5FD; } /* blue */
+  .cm { color: #C084FC; } /* purple */
+  .cs { color: #64748B; } /* slate comment */
+
+  @media (max-width: 600px) {
+    .palette-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <p>Earth Movers Training Academy</p>
+    <h1>Status & Color System</h1>
+    <span>Toggle dark mode to preview both themes live</span>
+  </div>
+  <div class="theme-toggle" onclick="document.body.classList.toggle('dark'); this.querySelector('.toggle-icon').textContent = document.body.classList.contains('dark') ? '☀️' : '🌙'; this.querySelector('.toggle-label').textContent = document.body.classList.contains('dark') ? 'Light Mode' : 'Dark Mode';">
+    <span class="toggle-icon">🌙</span>
+    <span class="toggle-label">Dark Mode</span>
+  </div>
+</div>
+
+<!-- ─── STATIC BADGES ─── -->
+<div class="section">
+  <p class="section-label">Static Badges — AppStatusBadge (read-only)</p>
+
+  <div class="card">
+    <p class="card-title">Enrollment Status — 5 states</p>
+    <p class="badge-row-label">Medium (default)</p>
+    <div class="badge-row">
+      <span class="badge badge-gray">⏱ Not Started</span>
+      <span class="badge badge-amber">▶ Ongoing</span>
+      <span class="badge badge-green">✓ Completed</span>
+      <span class="badge badge-red">✕ Aborted</span>
+      <span class="badge badge-red">⊘ Expelled</span>
+    </div>
+    <p class="badge-row-label" style="margin-top:10px;">Small — for tight list rows</p>
+    <div class="badge-row">
+      <span class="badge badge-sm badge-gray">⏱ Not Started</span>
+      <span class="badge badge-sm badge-amber">▶ Ongoing</span>
+      <span class="badge badge-sm badge-green">✓ Completed</span>
+      <span class="badge badge-sm badge-red">✕ Aborted</span>
+      <span class="badge badge-sm badge-red">⊘ Expelled</span>
+    </div>
+    <p class="badge-row-label" style="margin-top:10px;">Large — for detail screens</p>
+    <div class="badge-row">
+      <span class="badge badge-lg badge-amber">▶ Ongoing</span>
+      <span class="badge badge-lg badge-green">✓ Completed</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Certificate Status — 3 states</p>
+    <div class="badge-row">
+      <span class="badge badge-green">◎ Valid</span>
+      <span class="badge badge-red">✕ Revoked</span>
+      <span class="badge badge-gray">⌛ Expired</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">Active / Inactive — 2 states (as static badge)</p>
+    <div class="badge-row">
+      <span class="badge badge-green">✓ Active</span>
+      <span class="badge badge-gray">— Inactive</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">No Icon variant — showIcon: false</p>
+    <div class="badge-row">
+      <span class="badge badge-green" style="gap:0;">Completed</span>
+      <span class="badge badge-amber" style="gap:0;">Ongoing</span>
+      <span class="badge badge-gray" style="gap:0;">Inactive</span>
+      <span class="badge badge-red" style="gap:0;">Revoked</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOGGLES ─── -->
+<div class="section">
+  <p class="section-label">Interactive Toggles — AppStatusToggle</p>
+
+  <div class="card">
+    <p class="card-title">2-State Switch — Courses &amp; Templates (AppStatusToggle.active)</p>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">JCB Excavator Training</p>
+          <p class="toggle-sub">Course · 30 days</p>
+        </div>
+      </div>
+      <div class="switch-wrap">
+        <span class="badge badge-green" style="font-size:10px; padding: 3px 8px;">✓ Active</span>
+        <label>
+          <input class="switch-input" type="checkbox" checked onchange="syncBadge(this)">
+          <div class="switch-track"><div class="switch-thumb"></div></div>
+        </label>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">Standard Course Certificate</p>
+          <p class="toggle-sub">Template · completion</p>
+        </div>
+      </div>
+      <div class="switch-wrap">
+        <span class="badge badge-gray" style="font-size:10px; padding: 3px 8px;">— Inactive</span>
+        <label>
+          <input class="switch-input" type="checkbox" onchange="syncBadge(this)">
+          <div class="switch-track"><div class="switch-thumb"></div></div>
+        </label>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">Crane Operation Course</p>
+          <p class="toggle-sub">Course · 45 days</p>
+        </div>
+      </div>
+      <div class="switch-wrap">
+        <span class="badge badge-green" style="font-size:10px; padding: 3px 8px;">✓ Active</span>
+        <label>
+          <input class="switch-input" type="checkbox" checked onchange="syncBadge(this)">
+          <div class="switch-track"><div class="switch-thumb"></div></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">2-State Switch — Hard Copy Delivery (AppStatusToggle.delivery)</p>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">John Doe — CERT-2501-STI202500001</p>
+          <p class="toggle-sub">JCB Excavator Training · Issued 15 Jan 2025</p>
+        </div>
+      </div>
+      <div class="switch-wrap">
+        <span class="badge badge-amber" style="font-size:10px; padding: 3px 8px;">⟳ Pending</span>
+        <label>
+          <input class="switch-input" type="checkbox" onchange="syncDelivery(this)">
+          <div class="switch-track"><div class="switch-thumb"></div></div>
+        </label>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">Rahul Singh — CERT-2501-STI202500002</p>
+          <p class="toggle-sub">Heavy Equipment Operation · Issued 20 Mar 2025</p>
+        </div>
+      </div>
+      <div class="switch-wrap">
+        <span class="badge badge-green" style="font-size:10px; padding: 3px 8px;">✓ Delivered</span>
+        <label>
+          <input class="switch-input" type="checkbox" checked onchange="syncDelivery(this)">
+          <div class="switch-track"><div class="switch-thumb"></div></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">3-State Chip Group — Enquiry Status (AppStatusToggle.enquiry)</p>
+    <p class="sub-text" style="margin-bottom: 14px; font-size: 12px; color: var(--text3);">Tap a chip to switch state</p>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">Jane Doe — JCB Training inquiry</p>
+          <p class="toggle-sub">Website · +91 98765 43210</p>
+        </div>
+      </div>
+      <div class="chip-group" id="enquiry1">
+        <span class="chip-option selected-amber" onclick="selectChip('enquiry1', this, 'amber')">✉ Unread</span>
+        <span class="chip-option" onclick="selectChip('enquiry1', this, 'blue')">✔ Read</span>
+        <span class="chip-option" onclick="selectChip('enquiry1', this, 'gray')">✕ Discard</span>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">Ramesh Kumar — Crane Operation</p>
+          <p class="toggle-sub">Referral · +91 87654 32109</p>
+        </div>
+      </div>
+      <div class="chip-group" id="enquiry2">
+        <span class="chip-option" onclick="selectChip('enquiry2', this, 'amber')">✉ Unread</span>
+        <span class="chip-option selected-blue" onclick="selectChip('enquiry2', this, 'blue')">✔ Read</span>
+        <span class="chip-option" onclick="selectChip('enquiry2', this, 'gray')">✕ Discard</span>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <p class="toggle-entity">Sunita Patel — General enquiry</p>
+          <p class="toggle-sub">Facebook · +91 76543 21098</p>
+        </div>
+      </div>
+      <div class="chip-group" id="enquiry3">
+        <span class="chip-option" onclick="selectChip('enquiry3', this, 'amber')">✉ Unread</span>
+        <span class="chip-option" onclick="selectChip('enquiry3', this, 'blue')">✔ Read</span>
+        <span class="chip-option selected-gray" onclick="selectChip('enquiry3', this, 'gray')">✕ Discard</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── BANNERS ─── -->
+<div class="section">
+  <p class="section-label">Banners — InfoBanner / WarningBanner</p>
+  <div class="banner banner-info">
+    <span class="banner-icon">ℹ</span>
+    <p>Setting a template as default will automatically remove the previous default. This affects all future certificates.</p>
+  </div>
+  <div class="banner banner-warn">
+    <span class="banner-icon">⚠</span>
+    <p>Due ₹9,280 — Full payment not received for this enrollment.</p>
+  </div>
+  <div class="banner banner-crit">
+    <span class="banner-icon">✕</span>
+    <p>Mobile number is required and must be exactly 10 digits.</p>
+  </div>
+</div>
+
+<!-- ─── LIVE SCREEN MOCK ─── -->
+<div class="section">
+  <p class="section-label">In Practice — Student List</p>
+  <div class="mock-screen">
+    <div class="mock-topbar">
+      <span class="mock-title">Students</span>
+      <span class="badge badge-blue" style="font-size:11px;">156 total</span>
+    </div>
+    <div class="mock-body">
+      <div class="student-row">
+        <div class="avatar" style="background:#2563EB;">JD</div>
+        <div class="row-content">
+          <p class="name">John Doe</p>
+          <p class="sub-text">JCB Excavator Training</p>
+          <p class="meta">STI202500001 · 15 Jan 2025</p>
+        </div>
+        <div class="row-right">
+          <p class="amount">₹15,000</p>
+          <p class="due">Due ₹9,280</p>
+          <span class="badge badge-sm badge-amber" style="margin-top:5px; display:inline-flex;">▶ Ongoing</span>
+        </div>
+      </div>
+      <div class="student-row">
+        <div class="avatar" style="background:#15803D;">RS</div>
+        <div class="row-content">
+          <p class="name">Rahul Singh</p>
+          <p class="sub-text">Heavy Equipment Operation</p>
+          <p class="meta">STI202500002 · 20 Mar 2025</p>
+        </div>
+        <div class="row-right">
+          <p class="amount">₹50,000</p>
+          <p class="paid">Paid ✓</p>
+          <span class="badge badge-sm badge-green" style="margin-top:5px; display:inline-flex;">✓ Completed</span>
+        </div>
+      </div>
+      <div class="student-row">
+        <div class="avatar" style="background:#94A3B8;">SP</div>
+        <div class="row-content">
+          <p class="name">Sunita Patel</p>
+          <p class="sub-text">Crane Operation</p>
+          <p class="meta">STI202500003 · 01 Apr 2025</p>
+        </div>
+        <div class="row-right">
+          <p class="amount">₹35,000</p>
+          <p class="due">Due ₹35,000</p>
+          <span class="badge badge-sm badge-gray" style="margin-top:5px; display:inline-flex;">⏱ Not Started</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-label" style="margin-top:32px;">In Practice — Certificate Detail</p>
+  <div class="mock-screen">
+    <div class="mock-topbar">
+      <span class="mock-title">Certificate Details</span>
+      <span class="badge badge-red">✕ Revoked</span>
+    </div>
+    <div class="mock-body">
+      <div class="banner banner-crit" style="margin-bottom: 16px;">
+        <span class="banner-icon">✕</span>
+        <p>This certificate has been revoked and is no longer valid for verification.</p>
+      </div>
+      <div class="lv-row">
+        <span class="lv-label">Certificate No :</span>
+        <span style="font-size:11px; font-family:monospace; color:var(--text4);">CERT-2501-STI202500001-5-AB3D</span>
+      </div>
+      <div class="lv-row">
+        <span class="lv-label">Student :</span>
+        <span class="lv-val">John Doe</span>
+      </div>
+      <div class="lv-row">
+        <span class="lv-label">Course :</span>
+        <span class="lv-val">JCB Excavator Training</span>
+      </div>
+      <div class="lv-row">
+        <span class="lv-label">Issue Date :</span>
+        <span class="lv-val">15 Jan 2025</span>
+      </div>
+      <div class="lv-row">
+        <span class="lv-label">Status :</span>
+        <span class="badge badge-red">✕ Revoked</span>
+      </div>
+      <div class="lv-row">
+        <span class="lv-label">Hard Copy :</span>
+        <div class="switch-wrap">
+          <span class="badge badge-green" style="font-size:10px; padding: 3px 8px;">✓ Delivered</span>
+          <label>
+            <input class="switch-input" type="checkbox" checked>
+            <div class="switch-track"><div class="switch-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+      <div class="lv-row">
+        <span class="lv-label">Verified :</span>
+        <span style="font-size:12px; color:var(--text4);">5 times · Last 2 hours ago</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── COLOR PALETTE ─── -->
+<div class="section">
+  <p class="section-label">Color Palette — Status Colors (both modes)</p>
+  <div class="palette-grid">
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:var(--green-bg); border-bottom: 2px solid var(--green-border);"></div>
+      <div class="swatch-info">
+        <p class="swatch-name" style="color:var(--green-text);">Green</p>
+        <p class="swatch-hex">Active · Valid · Completed · Delivered</p>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:var(--amber-bg); border-bottom: 2px solid var(--amber-border);"></div>
+      <div class="swatch-info">
+        <p class="swatch-name" style="color:var(--amber-text);">Amber</p>
+        <p class="swatch-hex">Warning · Pending · Unread · Ongoing</p>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:var(--red-bg); border-bottom: 2px solid var(--red-border);"></div>
+      <div class="swatch-info">
+        <p class="swatch-name" style="color:var(--red-text);">Red</p>
+        <p class="swatch-hex">Error · Revoked · Expelled · Discard</p>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:var(--blue-bg); border-bottom: 2px solid var(--blue-border);"></div>
+      <div class="swatch-info">
+        <p class="swatch-name" style="color:var(--blue-text);">Blue</p>
+        <p class="swatch-hex">Info · Read · Primary actions</p>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:var(--gray-bg); border-bottom: 2px solid var(--gray-border);"></div>
+      <div class="swatch-info">
+        <p class="swatch-name" style="color:var(--gray-text);">Gray</p>
+        <p class="swatch-hex">Inactive · Not Started · Expired</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── QUICK REF ─── -->
+<div class="section">
+  <p class="section-label">Quick Reference — Dart Widget Usage</p>
+  <div class="card" style="padding:0; overflow:hidden;">
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>Situation</th>
+          <th>Widget</th>
+          <th>Interactable</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Enrollment status on student card</td>
+          <td><code class="mono">AppStatusBadge.enrollment(status)</code></td>
+          <td style="color:var(--gray-text);">No</td>
+        </tr>
+        <tr>
+          <td>Certificate valid/revoked/expired</td>
+          <td><code class="mono">AppStatusBadge.certificate(status)</code></td>
+          <td style="color:var(--gray-text);">No</td>
+        </tr>
+        <tr>
+          <td>Course or template active/inactive</td>
+          <td><code class="mono">AppStatusToggle.active(isActive:, onChanged:)</code></td>
+          <td style="color:var(--green-text);">Yes — Switch</td>
+        </tr>
+        <tr>
+          <td>Enquiry read/unread/discard</td>
+          <td><code class="mono">AppStatusToggle.enquiry(status:, onChanged:)</code></td>
+          <td style="color:var(--green-text);">Yes — Chips</td>
+        </tr>
+        <tr>
+          <td>Hard copy delivery</td>
+          <td><code class="mono">AppStatusToggle.delivery(isDelivered:, onChanged:)</code></td>
+          <td style="color:var(--green-text);">Yes — Switch</td>
+        </tr>
+        <tr>
+          <td>Small badge in tight row</td>
+          <td><code class="mono">AppStatusBadge.enrollment(status, size: StatusBadgeSize.small)</code></td>
+          <td style="color:var(--gray-text);">No</td>
+        </tr>
+        <tr>
+          <td>Badge without icon</td>
+          <td><code class="mono">AppStatusBadge.certificate(status, showIcon: false)</code></td>
+          <td style="color:var(--gray-text);">No</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ─── CODE EXAMPLE ─── -->
+<div class="section">
+  <p class="section-label">Usage in Flutter</p>
+  <div class="code-block"><code>
+<span class="cs">// ── Static badges ──────────────────────────────────────</span><br>
+<span class="cb">AppStatusBadge</span><span class="cw">.enrollment(EnrollmentStatus.ongoing)</span><br>
+<span class="cb">AppStatusBadge</span><span class="cw">.enrollment(EnrollmentStatus.aborted, size: StatusBadgeSize.small)</span><br>
+<span class="cb">AppStatusBadge</span><span class="cw">.certificate(CertificateStatus.revoked)</span><br>
+<span class="cb">AppStatusBadge</span><span class="cw">.certificate(CertificateStatus.valid, showIcon: </span><span class="cm">false</span><span class="cw">)</span><br>
+<br>
+<span class="cs">// ── Toggle: course / template ──────────────────────────</span><br>
+<span class="cb">AppStatusToggle</span><span class="cw">.active(</span><br>
+<span class="cw">  isActive: course.isActive,</span><br>
+<span class="cw">  isLoading: state.togglingId == course.id,</span><br>
+<span class="cw">  onChanged: (val) => ref.read(courseNotifier).toggle(course.id),</span><br>
+<span class="cw">)</span><br>
+<br>
+<span class="cs">// ── Toggle: enquiry ─────────────────────────────────────</span><br>
+<span class="cb">AppStatusToggle</span><span class="cw">.enquiry(</span><br>
+<span class="cw">  status: enquiry.status,</span><br>
+<span class="cw">  onChanged: (s) => ref.read(enquiryNotifier).updateStatus(enquiry.id, s),</span><br>
+<span class="cw">)</span><br>
+<br>
+<span class="cs">// ── Toggle: hard copy delivery ──────────────────────────</span><br>
+<span class="cb">AppStatusToggle</span><span class="cw">.delivery(</span><br>
+<span class="cw">  isDelivered: cert.hardCopyDelivered,</span><br>
+<span class="cw">  onChanged: (val) => ref.read(certNotifier).markDelivered(cert.id),</span><br>
+<span class="cw">)</span>
+  </code></div>
+</div>
+
+<script>
+  function syncBadge(checkbox) {
+    const wrap = checkbox.closest('.switch-wrap');
+    const badge = wrap.querySelector('.badge');
+    if (checkbox.checked) {
+      badge.className = 'badge badge-green';
+      badge.style.cssText = 'font-size:10px; padding: 3px 8px;';
+      badge.textContent = '✓ Active';
+    } else {
+      badge.className = 'badge badge-gray';
+      badge.style.cssText = 'font-size:10px; padding: 3px 8px;';
+      badge.textContent = '— Inactive';
+    }
+  }
+
+  function syncDelivery(checkbox) {
+    const wrap = checkbox.closest('.switch-wrap');
+    const badge = wrap.querySelector('.badge');
+    if (checkbox.checked) {
+      badge.className = 'badge badge-green';
+      badge.style.cssText = 'font-size:10px; padding: 3px 8px;';
+      badge.textContent = '✓ Delivered';
+    } else {
+      badge.className = 'badge badge-amber';
+      badge.style.cssText = 'font-size:10px; padding: 3px 8px;';
+      badge.textContent = '⟳ Pending';
+    }
+  }
+
+  function selectChip(groupId, clicked, color) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.chip-option').forEach(c => {
+      c.className = 'chip-option';
+    });
+    clicked.classList.add('selected-' + color);
+  }
+</script>
+</body>
+</html>

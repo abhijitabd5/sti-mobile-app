@@ -74,7 +74,7 @@ final isAuthInitializedProvider = AutoDisposeProvider<bool>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef IsAuthInitializedRef = AutoDisposeProviderRef<bool>;
-String _$authStateNotifierHash() => r'25cf2ffdc57488795abc80bb7673dd375d974472';
+String _$authStateNotifierHash() => r'8746c2acfb80431bde797527917c76ce70db20a1';
 
 /// See also [AuthStateNotifier].
 @ProviderFor(AuthStateNotifier)

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 
 enum AppTextFieldType {
   text,
@@ -37,6 +39,7 @@ class AppTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final bool autofocus;
   final String? autofillHints;
+  final Color? fillColor;
   
   const AppTextField({
     super.key,
@@ -66,6 +69,7 @@ class AppTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.autofocus = false,
     this.autofillHints,
+    this.fillColor,
   });
   
   // Email field constructor
@@ -90,6 +94,7 @@ class AppTextField extends StatefulWidget {
     this.suffixIcon,
     this.textInputAction,
     this.autofocus = false,
+    this.fillColor,
   }) : type = AppTextFieldType.email,
        maxLines = 1,
        minLines = null,
@@ -120,6 +125,7 @@ class AppTextField extends StatefulWidget {
     this.suffixIcon,
     this.textInputAction,
     this.autofocus = false,
+    this.fillColor,
   }) : type = AppTextFieldType.password,
        maxLines = 1,
        minLines = null,
@@ -150,6 +156,7 @@ class AppTextField extends StatefulWidget {
     this.suffixIcon,
     this.textInputAction,
     this.autofocus = false,
+    this.fillColor,
   }) : type = AppTextFieldType.phone,
        maxLines = 1,
        minLines = null,
@@ -195,21 +202,20 @@ class _AppTextFieldState extends State<AppTextField> {
             children: [
               Text(
                 widget.label!,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textLabel(context),
                 ),
               ),
               if (widget.required)
                 Text(
                   ' *',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.w600,
+                  style: AppTextStyles.label.copyWith(
+                    color: const Color(0xFFDC2626),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
         ],
         TextFormField(
           controller: _controller,
@@ -231,24 +237,74 @@ class _AppTextFieldState extends State<AppTextField> {
           maxLength: widget.maxLength,
           inputFormatters: widget.inputFormatters ?? _getDefaultInputFormatters(),
           autofillHints: widget.autofillHints != null ? [widget.autofillHints!] : null,
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            helperText: widget.helperText,
-            errorText: widget.errorText,
-            prefixIcon: widget.prefixIcon ?? _getDefaultPrefixIcon(),
-            suffixIcon: _buildSuffixIcon(),
-            counterText: widget.maxLength != null ? null : '',
+          style: AppTextStyles.infoValue.copyWith(
+            color: AppColors.textPrimary(context),
           ),
+          decoration: _fieldDecoration(context),
         ),
       ],
     );
   }
+
+  InputDecoration _fieldDecoration(BuildContext context) {
+    final borderRadius = BorderRadius.circular(12);
+    final borderColor  = AppColors.border(context);
+    final focusColor   = AppColors.primary;
+    final errorColor   = const Color(0xFFDC2626);
+
+    return InputDecoration(
+      hintText:  widget.hint,
+      hintStyle: AppTextStyles.label.copyWith(
+        color: AppColors.textMuted(context),
+        fontWeight: FontWeight.w400,
+      ),
+      helperText: widget.helperText,
+      helperStyle: AppTextStyles.metadata.copyWith(color: AppColors.textMuted(context)),
+      errorText: widget.errorText,
+      prefixIcon: widget.prefixIcon != null 
+          ? Padding(padding: const EdgeInsets.all(12), child: widget.prefixIcon)
+          : _getDefaultPrefixIcon(context),
+      suffixIcon: _buildSuffixIcon(context),
+      filled:          true,
+      fillColor:       widget.fillColor ?? AppColors.background(context),
+      contentPadding:  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      // Default border
+      border: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide:   BorderSide(color: borderColor),
+      ),
+      // Enabled (idle)
+      enabledBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide:   BorderSide(color: borderColor),
+      ),
+      // Focused
+      focusedBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide:   BorderSide(color: focusColor, width: 1.5),
+      ),
+      // Error
+      errorBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide:   BorderSide(color: errorColor),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide:   BorderSide(color: errorColor, width: 1.5),
+      ),
+      // Error text style
+      errorStyle: AppTextStyles.warningCritical.copyWith(height: 1.4),
+      counterText: widget.maxLength != null ? null : '',
+    );
+  }
   
-  Widget? _buildSuffixIcon() {
+  Widget? _buildSuffixIcon(BuildContext context) {
     if (widget.type == AppTextFieldType.password) {
       return IconButton(
         icon: Icon(
-          _obscureText ? Icons.visibility : Icons.visibility_off,
+          _obscureText ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          size: 20,
+          color: AppColors.textLabel(context),
         ),
         onPressed: () {
           setState(() {
@@ -260,19 +316,25 @@ class _AppTextFieldState extends State<AppTextField> {
     return widget.suffixIcon;
   }
   
-  Widget? _getDefaultPrefixIcon() {
+  Widget? _getDefaultPrefixIcon(BuildContext context) {
+    IconData? iconData;
     switch (widget.type) {
       case AppTextFieldType.email:
-        return const Icon(Icons.email_outlined);
+        iconData = Icons.email_outlined;
+        break;
       case AppTextFieldType.password:
-        return const Icon(Icons.lock_outlined);
+        iconData = Icons.lock_outline_rounded;
+        break;
       case AppTextFieldType.phone:
-        return const Icon(Icons.phone_outlined);
+        iconData = Icons.phone_outlined;
+        break;
       case AppTextFieldType.number:
-        return const Icon(Icons.numbers);
+        iconData = Icons.numbers_outlined;
+        break;
       default:
         return null;
     }
+    return Icon(iconData, size: 20, color: AppColors.textLabel(context));
   }
   
   TextInputType _getKeyboardType() {

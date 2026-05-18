@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 
 enum AppButtonType {
   primary,
@@ -97,9 +99,6 @@ class AppButton extends StatelessWidget {
   
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    
     // Get button dimensions based on size
     final (height, horizontalPadding, fontSize) = _getButtonDimensions();
     
@@ -111,23 +110,25 @@ class AppButton extends StatelessWidget {
       buttonContent = SizedBox(
         width: double.infinity,
         height: height,
-        child: buttonContent,
+        child: Center(child: buttonContent),
       );
     }
     
-    // Build button based on type
+    final borderRadius = BorderRadius.circular(12);
+
     switch (type) {
       case AppButtonType.primary:
         return ElevatedButton(
           onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: backgroundColor ?? colorScheme.primary,
-            foregroundColor: textColor ?? colorScheme.onPrimary,
-            minimumSize: Size(0, height),
+            backgroundColor: backgroundColor ?? AppColors.primary,
+            foregroundColor: textColor ?? Colors.white,
+            disabledBackgroundColor: AppColors.primary.withOpacity(0.5),
+            disabledForegroundColor: Colors.white70,
+            minimumSize: Size(isFullWidth ? double.infinity : 0, height),
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: borderRadius),
           ),
           child: buttonContent,
         );
@@ -136,12 +137,16 @@ class AppButton extends StatelessWidget {
         return ElevatedButton(
           onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: backgroundColor ?? colorScheme.secondary,
-            foregroundColor: textColor ?? colorScheme.onSecondary,
-            minimumSize: Size(0, height),
+            backgroundColor: backgroundColor ?? AppColors.surface(context),
+            foregroundColor: textColor ?? AppColors.textPrimary(context),
+            disabledBackgroundColor: AppColors.surface(context).withOpacity(0.5),
+            disabledForegroundColor: AppColors.textMuted(context),
+            minimumSize: Size(isFullWidth ? double.infinity : 0, height),
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: borderRadius,
+              side: BorderSide(color: AppColors.border(context)),
             ),
           ),
           child: buttonContent,
@@ -151,16 +156,14 @@ class AppButton extends StatelessWidget {
         return OutlinedButton(
           onPressed: isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
-            foregroundColor: textColor ?? colorScheme.primary,
-            minimumSize: Size(0, height),
+            foregroundColor: textColor ?? AppColors.primary,
+            minimumSize: Size(isFullWidth ? double.infinity : 0, height),
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             side: BorderSide(
-              color: borderColor ?? colorScheme.primary,
+              color: borderColor ?? AppColors.primary,
               width: 1.5,
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: borderRadius),
           ),
           child: buttonContent,
         );
@@ -169,8 +172,8 @@ class AppButton extends StatelessWidget {
         return TextButton(
           onPressed: isLoading ? null : onPressed,
           style: TextButton.styleFrom(
-            foregroundColor: textColor ?? colorScheme.primary,
-            minimumSize: Size(0, height),
+            foregroundColor: textColor ?? AppColors.primary,
+            minimumSize: Size(isFullWidth ? double.infinity : 0, height),
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
@@ -184,53 +187,55 @@ class AppButton extends StatelessWidget {
   Widget _buildButtonContent(BuildContext context, double fontSize) {
     if (isLoading) {
       return SizedBox(
-        height: fontSize + 4,
-        width: fontSize + 4,
+        height: 20,
+        width: 20,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(
-            type == AppButtonType.outline || type == AppButtonType.text
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.onPrimary,
-          ),
+          color: type == AppButtonType.primary ? Colors.white : AppColors.primary,
         ),
       );
     }
     
+    final style = AppTextStyles.subheading.copyWith(
+      fontSize: fontSize,
+      color: _getTextColor(context),
+    );
+
     if (icon != null) {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           icon!,
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          Text(text, style: style),
         ],
       );
     }
     
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: fontSize,
-        fontWeight: FontWeight.w600,
-      ),
-    );
+    return Text(text, style: style);
+  }
+
+  Color _getTextColor(BuildContext context) {
+    if (textColor != null) return textColor!;
+    switch (type) {
+      case AppButtonType.primary:
+        return Colors.white;
+      case AppButtonType.secondary:
+        return AppColors.textPrimary(context);
+      case AppButtonType.outline:
+      case AppButtonType.text:
+        return AppColors.primary;
+    }
   }
   
   (double, double, double) _getButtonDimensions() {
     switch (size) {
       case AppButtonSize.small:
-        return (36.0, 16.0, 14.0); // height, horizontalPadding, fontSize
+        return (36.0, 16.0, 13.0);
       case AppButtonSize.medium:
-        return (48.0, 24.0, 16.0);
+        return (48.0, 24.0, 15.0);
       case AppButtonSize.large:
-        return (56.0, 32.0, 18.0);
+        return (56.0, 32.0, 16.0);
     }
   }
 }

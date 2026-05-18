@@ -56,7 +56,7 @@ class AuthStateNotifier extends _$AuthStateNotifier {
   @override
   AuthState build() {
     // Initialize session on first build
-    _initializeSession();
+    Future.microtask(() => _initializeSession());
     
     return const AuthState(
       status: AuthStatus.initial,
@@ -66,6 +66,9 @@ class AuthStateNotifier extends _$AuthStateNotifier {
   
   // Initialize session
   Future<void> _initializeSession() async {
+    // Don't initialize if already authenticated or loading (prevent race conditions)
+    if (state.isAuthenticated || state.isLoading) return;
+
     try {
       LoggerService.info('AuthStateNotifier: Initializing session');
       
@@ -73,6 +76,9 @@ class AuthStateNotifier extends _$AuthStateNotifier {
       
       final isAuthenticated = await SessionManager.initializeSession();
       
+      // Check again if we haven't been logged in while waiting for session init
+      if (state.isAuthenticated) return;
+
       if (isAuthenticated && SessionManager.currentUser != null) {
         state = state.copyWith(
           status: AuthStatus.authenticated,
@@ -116,6 +122,7 @@ class AuthStateNotifier extends _$AuthStateNotifier {
       state = state.copyWith(
         status: AuthStatus.authenticated,
         user: user,
+        isInitialized: true, // Ensure initialized is true after login
         clearErrorMessage: true,
       );
       
@@ -126,7 +133,7 @@ class AuthStateNotifier extends _$AuthStateNotifier {
         status: AuthStatus.error,
         errorMessage: e.message,
       );
-      rethrow; // Re-throw to handle validation errors in UI
+      rethrow; 
     } on AuthException catch (e) {
       LoggerService.error('AuthStateNotifier: Login auth failed', e);
       state = state.copyWith(
@@ -158,8 +165,6 @@ class AuthStateNotifier extends _$AuthStateNotifier {
       LoggerService.info('AuthStateNotifier: Logout successful');
     } catch (e) {
       LoggerService.error('AuthStateNotifier: Logout failed', e);
-      
-      // Even if logout fails, clear the local state
       state = state.copyWith(
         status: AuthStatus.unauthenticated,
         clearUser: true,
@@ -191,7 +196,6 @@ class AuthStateNotifier extends _$AuthStateNotifier {
       );
     } catch (e) {
       LoggerService.error('AuthStateNotifier: Profile refresh failed', e);
-      
       state = state.copyWith(
         errorMessage: 'Failed to refresh profile',
       );
@@ -206,15 +210,6 @@ class AuthStateNotifier extends _$AuthStateNotifier {
         clearErrorMessage: true,
       );
     }
-  }
-  
-  // Force re-initialization (useful for testing or manual refresh)
-  Future<void> reinitialize() async {
-    state = const AuthState(
-      status: AuthStatus.initial,
-      isInitialized: false,
-    );
-    await _initializeSession();
   }
 }
 
