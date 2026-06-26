@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/student.dart';
-import '../../data/repositories/student_repository_impl.dart';
+import 'student_providers.dart';
 
 part 'student_list_provider.g.dart';
 
@@ -55,7 +55,7 @@ class StudentListNotifier extends _$StudentListNotifier {
   StudentListState build() {
     // Initial fetch
     Future.microtask(() => fetchStudents());
-    
+
     return const StudentListState(students: []);
   }
 
@@ -84,10 +84,7 @@ class StudentListNotifier extends _$StudentListNotifier {
         offset: state.offset + students.length,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
 
@@ -102,24 +99,20 @@ class StudentListNotifier extends _$StudentListNotifier {
   }
 
   void clearFilters() {
-    state = state.copyWith(
-      searchQuery: '',
-      fromDate: null,
-      toDate: null,
-    );
+    state = state.copyWith(searchQuery: '', fromDate: null, toDate: null);
     fetchStudents(refresh: true);
   }
 
   Future<void> toggleLogin(int id, bool allow) async {
     try {
       await ref.read(studentRepositoryProvider).toggleStudentLogin(id, allow);
-      
+
       // Update local state
       final updatedStudents = state.students.map((s) {
         if (s.id == id) return s.copyWith(allowLogin: allow);
         return s;
       }).toList();
-      
+
       state = state.copyWith(students: updatedStudents);
     } catch (e) {
       state = state.copyWith(errorMessage: 'Failed to update login status');
@@ -129,7 +122,7 @@ class StudentListNotifier extends _$StudentListNotifier {
   Future<void> deleteStudent(int id) async {
     try {
       await ref.read(studentRepositoryProvider).deleteStudent(id);
-      
+
       // Update local state
       final updatedStudents = state.students.where((s) => s.id != id).toList();
       state = state.copyWith(students: updatedStudents);

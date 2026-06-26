@@ -5,7 +5,7 @@ class LoadingOverlay extends StatelessWidget {
   final bool isLoading;
   final String? loadingText;
   final Color? backgroundColor;
-  
+
   const LoadingOverlay({
     super.key,
     required this.child,
@@ -13,7 +13,7 @@ class LoadingOverlay extends StatelessWidget {
     this.loadingText,
     this.backgroundColor,
   });
-  
+
   @override
   Widget build(BuildContext context) {
     return Stack(

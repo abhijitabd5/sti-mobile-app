@@ -21,11 +21,12 @@ class Enrollment with _$Enrollment {
     @JsonKey(name: 'hostel_opted') @Default(false) bool hostelOpted,
     @JsonKey(name: 'mess_opted') @Default(false) bool messOpted,
     String? remarks,
-    Course? course,
+    @JsonKey(includeToJson: false) Course? course,
     @JsonKey(name: 'created_at') dynamic createdAt,
   }) = _Enrollment;
 
-  factory Enrollment.fromJson(Map<String, dynamic> json) => _$EnrollmentFromJson(json);
+  factory Enrollment.fromJson(Map<String, dynamic> json) =>
+      _$EnrollmentFromJson(json);
 }
 
 @freezed
@@ -39,5 +40,6 @@ class StudentDocument with _$StudentDocument {
     @JsonKey(name: 'created_at') dynamic createdAt,
   }) = _StudentDocument;
 
-  factory StudentDocument.fromJson(Map<String, dynamic> json) => _$StudentDocumentFromJson(json);
+  factory StudentDocument.fromJson(Map<String, dynamic> json) =>
+      _$StudentDocumentFromJson(json);
 }

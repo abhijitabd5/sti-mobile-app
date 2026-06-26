@@ -3,13 +3,16 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'course.freezed.dart';
 part 'course.g.dart';
 
+Object? _readId(Map json, String key) => json['course_id'] ?? json['id'];
+Object? _readTitle(Map json, String key) => json['title'] ?? json['name'];
+
 @freezed
 class Course with _$Course {
   const Course._();
 
   const factory Course({
-    @JsonKey(name: 'course_id') required int id,
-    @JsonKey(name: 'title') required String name,
+    @JsonKey(name: 'course_id', readValue: _readId) required int id,
+    @JsonKey(name: 'title', readValue: _readTitle) required String name,
     @Default('') String description,
     @JsonKey(name: 'base_fee') dynamic baseFee,
     @JsonKey(name: 'discount_percentage') @Default(0) dynamic discountPercentage,
@@ -19,18 +22,7 @@ class Course with _$Course {
     @JsonKey(name: 'created_at') dynamic createdAt,
   }) = _Course;
 
-  factory Course.fromJson(Map<String, dynamic> json) {
-    // Handle both 'id' and 'course_id'
-    final map = Map<String, dynamic>.from(json);
-    if (!map.containsKey('course_id') && map.containsKey('id')) {
-      map['course_id'] = map['id'];
-    }
-    // Handle both 'name' and 'title'
-    if (!map.containsKey('title') && map.containsKey('name')) {
-      map['title'] = map['name'];
-    }
-    return _$CourseFromJson(map);
-  }
+  factory Course.fromJson(Map<String, dynamic> json) => _$CourseFromJson(json);
 }
 
 extension CourseExtension on Course {

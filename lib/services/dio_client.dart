@@ -8,30 +8,36 @@ import 'logger_service.dart';
 class DioClient {
   static late Dio _dio;
   static final Connectivity _connectivity = Connectivity();
-  
+
   // Initialize Dio client
   static void init() {
-    _dio = Dio(BaseOptions(
-      baseUrl: AppConstants.apiUrl,
-      connectTimeout: const Duration(milliseconds: AppConstants.connectionTimeout),
-      receiveTimeout: const Duration(milliseconds: AppConstants.receiveTimeout),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-    ));
-    
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: AppConstants.apiUrl,
+        connectTimeout: const Duration(
+          milliseconds: AppConstants.connectionTimeout,
+        ),
+        receiveTimeout: const Duration(
+          milliseconds: AppConstants.receiveTimeout,
+        ),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ),
+    );
+
     // Add interceptors
     _dio.interceptors.add(_AuthInterceptor());
     _dio.interceptors.add(_LoggingInterceptor());
     _dio.interceptors.add(_ErrorInterceptor());
-    
+
     LoggerService.info('DioClient initialized successfully');
   }
-  
+
   // Get Dio instance
   static Dio get instance => _dio;
-  
+
   // Check internet connectivity
   static Future<bool> hasInternetConnection() async {
     try {
@@ -47,18 +53,21 @@ class DioClient {
 // Authentication Interceptor
 class _AuthInterceptor extends Interceptor {
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     // Skip auth for login endpoint
     if (options.path.contains('/auth/login')) {
       return handler.next(options);
     }
-    
+
     // Add auth token to headers
     final token = await SecureStorage.getAuthToken();
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';
     }
-    
+
     handler.next(options);
   }
 }
@@ -74,7 +83,7 @@ class _LoggingInterceptor extends Interceptor {
     );
     handler.next(options);
   }
-  
+
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     LoggerService.logResponse(
@@ -85,7 +94,7 @@ class _LoggingInterceptor extends Interceptor {
     );
     handler.next(response);
   }
-  
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     LoggerService.error(
@@ -106,7 +115,7 @@ class _ErrorInterceptor extends Interceptor {
       await SecureStorage.clearAuthData();
       // Note: Navigation to login screen should be handled by the auth provider
     }
-    
+
     // Check internet connectivity for network errors
     if (err.type == DioExceptionType.connectionError ||
         err.type == DioExceptionType.connectionTimeout) {
@@ -122,7 +131,7 @@ class _ErrorInterceptor extends Interceptor {
         return;
       }
     }
-    
+
     handler.next(err);
   }
 }
@@ -133,22 +142,22 @@ class ApiResponse<T> {
   final T? data;
   final String? message;
   final Map<String, dynamic>? meta;
-  
+
   const ApiResponse({
     required this.success,
     this.data,
     this.message,
     this.meta,
   });
-  
+
   factory ApiResponse.fromJson(
     Map<String, dynamic> json,
     T Function(dynamic)? fromJsonT,
   ) {
     return ApiResponse<T>(
       success: json['success'] ?? true,
-      data: json['data'] != null && fromJsonT != null 
-          ? fromJsonT(json['data']) 
+      data: json['data'] != null && fromJsonT != null
+          ? fromJsonT(json['data'])
           : json['data'],
       message: json['message'],
       meta: json['meta'],
@@ -165,7 +174,7 @@ class PaginatedResponse<T> {
   final int total;
   final bool hasNextPage;
   final bool hasPreviousPage;
-  
+
   const PaginatedResponse({
     required this.data,
     required this.currentPage,
@@ -175,7 +184,7 @@ class PaginatedResponse<T> {
     required this.hasNextPage,
     required this.hasPreviousPage,
   });
-  
+
   factory PaginatedResponse.fromJson(
     Map<String, dynamic> json,
     T Function(Map<String, dynamic>) fromJsonT,
@@ -183,15 +192,19 @@ class PaginatedResponse<T> {
     final dataList = (json['data'] as List<dynamic>)
         .map((item) => fromJsonT(item as Map<String, dynamic>))
         .toList();
-    
+
     final meta = json['meta'] ?? json['pagination'] ?? json;
     final currentPage = meta['current_page'] ?? meta['page'] ?? 1;
     final lastPage = meta['last_page'] ?? meta['totalPages'] ?? 1;
-    
+
     return PaginatedResponse<T>(
       data: dataList,
-      currentPage: currentPage is int ? currentPage : int.tryParse(currentPage.toString()) ?? 1,
-      lastPage: lastPage is int ? lastPage : int.tryParse(lastPage.toString()) ?? 1,
+      currentPage: currentPage is int
+          ? currentPage
+          : int.tryParse(currentPage.toString()) ?? 1,
+      lastPage: lastPage is int
+          ? lastPage
+          : int.tryParse(lastPage.toString()) ?? 1,
       perPage: meta['per_page'] ?? meta['limit'] ?? dataList.length,
       total: meta['total'] ?? dataList.length,
       hasNextPage: meta['hasNext'] ?? (currentPage < lastPage),

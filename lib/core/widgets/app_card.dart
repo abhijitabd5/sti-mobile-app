@@ -44,7 +44,7 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor ?? AppColors.surface(context),
         borderRadius: BorderRadius.circular(borderRadius),
-        border: showBorder 
+        border: showBorder
             ? Border.all(color: AppColors.border(context), width: 1)
             : null,
         boxShadow: boxShadow,
@@ -95,11 +95,7 @@ class AppSectionHeader extends StatelessWidget {
         Row(
           children: [
             if (icon != null) ...[
-              Icon(
-                icon,
-                size: 20,
-                color: iconColor ?? AppColors.primary,
-              ),
+              Icon(icon, size: 20, color: iconColor ?? AppColors.primary),
               const SizedBox(width: 8),
             ],
             Text(

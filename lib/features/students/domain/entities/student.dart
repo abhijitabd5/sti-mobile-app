@@ -32,7 +32,8 @@ class Student with _$Student {
     @JsonKey(name: 'updated_at') dynamic updatedAt,
   }) = _Student;
 
-  factory Student.fromJson(Map<String, dynamic> json) => _$StudentFromJson(json);
+  factory Student.fromJson(Map<String, dynamic> json) =>
+      _$StudentFromJson(json);
 }
 
 extension StudentExtension on Student {

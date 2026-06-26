@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/navigation/app_router.dart';
+import '../../../../services/logger_service.dart';
 import '../providers/enrollment_provider.dart';
 import '../../../courses/domain/entities/course.dart';
 import '../../../auth/domain/entities/user.dart';
@@ -18,12 +19,13 @@ class EnrollmentFormScreen extends ConsumerStatefulWidget {
   const EnrollmentFormScreen({super.key});
 
   @override
-  ConsumerState<EnrollmentFormScreen> createState() => _EnrollmentFormScreenState();
+  ConsumerState<EnrollmentFormScreen> createState() =>
+      _EnrollmentFormScreenState();
 }
 
 class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  
+
   // Section 1: Student Info
   final _nameController = TextEditingController();
   final _mobileController = TextEditingController();
@@ -79,7 +81,7 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
   }
 
   void _calculateFees() {
-    setState(() {}); 
+    setState(() {});
   }
 
   @override
@@ -104,7 +106,7 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
     final hostel = _hostelOpted ? _selectedCourse!.hostel : 0.0;
     final mess = _messOpted ? _selectedCourse!.mess : 0.0;
     final extraDiscount = double.tryParse(_extraDiscountController.text) ?? 0.0;
-    
+
     return (base - discount - extraDiscount) + hostel + mess;
   }
 
@@ -121,7 +123,9 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
       backgroundColor: AppColors.background(context),
       appBar: AppBar(
         title: Text(
-          state.existingStudent != null ? 'Enroll Existing Student' : 'Enroll New Student',
+          state.existingStudent != null
+              ? 'Enroll Existing Student'
+              : 'Enroll New Student',
           style: AppTextStyles.heading.copyWith(fontSize: 18),
         ),
         backgroundColor: AppColors.surface(context),
@@ -165,7 +169,9 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
           ),
           const SizedBox(height: 20),
           AppTextField(
-            controller: TextEditingController(text: state.lastCheckedAadhaar ?? ''),
+            controller: TextEditingController(
+              text: state.lastCheckedAadhaar ?? '',
+            ),
             label: 'Aadhaar Number',
             readOnly: true,
             fillColor: AppColors.border(context).withOpacity(0.2),
@@ -179,52 +185,40 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
             validator: (v) => v!.isEmpty ? 'Name required' : null,
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: AppTextField(
-                  controller: _mobileController,
-                  label: 'Mobile',
-                  hint: '10 digits',
-                  required: true,
-                  type: AppTextFieldType.phone,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: AppDatePickerField(
-                  label: 'Date of Birth',
-                  hint: 'Select Date',
-                  required: true,
-                  selectedDate: _dob,
-                  onDateSelected: (date) => setState(() => _dob = date),
-                ),
-              ),
-            ],
+          AppTextField(
+            controller: _mobileController,
+            label: 'Mobile',
+            hint: '10 digits',
+            required: true,
+            type: AppTextFieldType.phone,
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: AppDropdown<String>(
-                  label: 'Gender',
-                  hint: 'Select',
-                  required: true,
-                  value: _gender,
-                  items: ['Male', 'Female', 'Other'].map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
-                  onChanged: (v) => setState(() => _gender = v),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: AppTextField(
-                  controller: _fatherController,
-                  label: 'Father\'s Name',
-                  hint: 'Full Name',
-                  required: true,
-                ),
-              ),
-            ],
+          AppDatePickerField(
+            label: 'Date of Birth',
+            hint: 'Select Date',
+            required: true,
+            selectedDate: _dob,
+            onDateSelected: (date) => setState(() => _dob = date),
+          ),
+          const SizedBox(height: 16),
+          AppDropdown<String>(
+            label: 'Gender',
+            hint: 'Select',
+            required: true,
+            value: _gender,
+            items: [
+              'Male',
+              'Female',
+              'Other',
+            ].map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
+            onChanged: (v) => setState(() => _gender = v),
+          ),
+          const SizedBox(height: 16),
+          AppTextField(
+            controller: _fatherController,
+            label: 'Father\'s Name',
+            hint: 'Full Name',
+            required: true,
           ),
           const SizedBox(height: 16),
           AppTextField(
@@ -262,7 +256,10 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
     );
   }
 
-  Widget _buildCourseSelectionSection(BuildContext context, EnrollmentState state) {
+  Widget _buildCourseSelectionSection(
+    BuildContext context,
+    EnrollmentState state,
+  ) {
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +275,12 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
             required: true,
             value: _selectedCourse,
             items: state.availableCourses
-                .map((c) => DropdownMenuItem(value: c, child: Text('${c.name} (₹${c.baseFee.toInt()})')))
+                .map(
+                  (c) => DropdownMenuItem(
+                    value: c,
+                    child: Text('${c.name} (₹${c.fee.toInt()})'),
+                  ),
+                )
                 .toList(),
             onChanged: (v) => setState(() => _selectedCourse = v),
           ),
@@ -293,43 +295,50 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
               ),
               child: Column(
                 children: [
-                  LabelValueRow(label: 'Base Fee', value: '₹${_selectedCourse!.baseFee.toInt()}'),
+                  LabelValueRow(
+                    label: 'Base Fee',
+                    value: '₹${_selectedCourse!.fee.toInt()}',
+                  ),
                   const SizedBox(height: 4),
-                  LabelValueRow(label: 'Standard Discount', value: '${_selectedCourse!.discountPercentage}%'),
+                  LabelValueRow(
+                    label: 'Standard Discount',
+                    value: '${_selectedCourse!.discountPercentage}%',
+                  ),
                   const SizedBox(height: 4),
-                  LabelValueRow(label: 'Hostel Facility', value: '₹${_selectedCourse!.hostelFee.toInt()}/mo'),
+                  LabelValueRow(
+                    label: 'Hostel Facility',
+                    value: '₹${_selectedCourse!.hostel.toInt()}/mo',
+                  ),
                   const SizedBox(height: 4),
-                  LabelValueRow(label: 'Mess Facility', value: '₹${_selectedCourse!.messFee.toInt()}/mo'),
+                  LabelValueRow(
+                    label: 'Mess Facility',
+                    value: '₹${_selectedCourse!.mess.toInt()}/mo',
+                  ),
                 ],
               ),
             ),
           ],
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: AppDatePickerField(
-                  label: 'Enrollment Date',
-                  hint: 'Today',
-                  required: true,
-                  selectedDate: _enrollmentDate,
-                  onDateSelected: (date) => setState(() => _enrollmentDate = date),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: AppDropdown<String>(
-                  label: 'Status',
-                  hint: 'Ongoing',
-                  required: true,
-                  value: _status,
-                  items: ['Ongoing', 'Not Started', 'Completed', 'Aborted']
-                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                      .toList(),
-                  onChanged: (v) => setState(() => _status = v!),
-                ),
-              ),
-            ],
+          AppDatePickerField(
+            label: 'Enrollment Date',
+            hint: 'Today',
+            required: true,
+            selectedDate: _enrollmentDate,
+            onDateSelected: (date) => setState(() => _enrollmentDate = date),
+          ),
+          const SizedBox(height: 16),
+          AppDropdown<String>(
+            label: 'Status',
+            hint: 'Ongoing',
+            required: true,
+            value: _status,
+            items: [
+              'Ongoing',
+              'Not Started',
+              'Completed',
+              'Aborted',
+            ].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+            onChanged: (v) => setState(() => _status = v!),
           ),
         ],
       ),
@@ -390,7 +399,9 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
                 LabelValueRow(
                   label: 'Total Payable Fee',
                   value: '₹${_totalPayable.toInt()}',
-                  valueStyle: AppTextStyles.subheading.copyWith(color: AppColors.primary),
+                  valueStyle: AppTextStyles.subheading.copyWith(
+                    color: AppColors.primary,
+                  ),
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
@@ -415,7 +426,9 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
                           Text(
                             '₹${_dueAmount.toInt()}',
                             style: AppTextStyles.subheading.copyWith(
-                              color: _dueAmount > 0 ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
+                              color: _dueAmount > 0
+                                  ? const Color(0xFFF59E0B)
+                                  : const Color(0xFF10B981),
                             ),
                           ),
                         ],
@@ -441,9 +454,12 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
             icon: Icons.upload_file_rounded,
           ),
           const SizedBox(height: 16),
-          const InfoBanner(message: 'Upload Aadhaar, PAN or Certificates. JPG, PNG or PDF accepted.'),
+          const InfoBanner(
+            message:
+                'Upload Aadhaar, PAN or Certificates. JPG, PNG or PDF accepted.',
+          ),
           const SizedBox(height: 20),
-          
+
           ..._documents.asMap().entries.map((entry) {
             final index = entry.key;
             final doc = entry.value;
@@ -453,42 +469,72 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
                 padding: const EdgeInsets.all(12),
                 backgroundColor: AppColors.background(context),
                 showBorder: true,
-                child: Row(
+                child: Column(
                   children: [
-                    Expanded(
-                      child: AppDropdown<String>(
-                        hint: 'Doc Type',
-                        value: doc['type'],
-                        items: ['Aadhaar Card', 'PAN Card', 'Passport Photo', 'SSC Certificate', 'HSC Certificate']
-                            .map((t) => DropdownMenuItem(value: t, child: Text(t, style: const TextStyle(fontSize: 12))))
-                            .toList(),
-                        onChanged: (v) => setState(() => _documents[index]['type'] = v),
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: AppDropdown<String>(
+                            hint: 'Doc Type',
+                            value: doc['type'],
+                            items:
+                                [
+                                      'Aadhaar Card',
+                                      'PAN Card',
+                                      'Passport Photo',
+                                      'SSC Certificate',
+                                      'HSC Certificate',
+                                    ]
+                                    .map(
+                                      (t) => DropdownMenuItem(
+                                        value: t,
+                                        child: Text(
+                                          t,
+                                          style: const TextStyle(fontSize: 12),
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged: (v) =>
+                                setState(() => _documents[index]['type'] = v),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.red,
+                            size: 20,
+                          ),
+                          onPressed: () =>
+                              setState(() => _documents.removeAt(index)),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: AppFilePicker(
-                        label: 'Select File',
-                        fileName: doc['name'],
-                        onPick: () => _pickDocument(index),
-                        onRemove: () => setState(() => _documents[index]['file'] = null),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                      onPressed: () => setState(() => _documents.removeAt(index)),
+                    const SizedBox(height: 12),
+                    AppFilePicker(
+                      label: 'Select File',
+                      fileName: doc['name'],
+                      onPick: () => _pickDocument(index),
+                      onRemove: () =>
+                          setState(() => _documents[index]['file'] = null),
                     ),
                   ],
                 ),
               ),
             );
           }),
-          
+
           AppButton.outline(
             text: 'Add More Document',
             icon: const Icon(Icons.add_rounded, size: 18),
-            onPressed: () => setState(() => _documents.add({'type': 'Aadhaar Card', 'file': null, 'name': null})),
+            onPressed: () => setState(
+              () => _documents.add({
+                'type': 'Aadhaar Card',
+                'file': null,
+                'name': null,
+              }),
+            ),
           ),
         ],
       ),
@@ -532,15 +578,29 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
   }
 
   void _submitForm() async {
-    if (!_formKey.currentState!.validate()) return;
+    LoggerService.info('EnrollmentFormScreen: Submitting form...');
+    if (!_formKey.currentState!.validate()) {
+      LoggerService.warning('EnrollmentFormScreen: Form validation failed.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill all required fields correctly.'), backgroundColor: Colors.orange),
+      );
+      return;
+    }
+    
     if (_selectedCourse == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a course')));
+      LoggerService.warning('EnrollmentFormScreen: Course selection is null.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a course'), backgroundColor: Colors.orange),
+      );
       return;
     }
 
     final aadhaar = ref.read(enrollmentNotifierProvider).lastCheckedAadhaar;
     if (aadhaar == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aadhaar number missing')));
+      LoggerService.warning('EnrollmentFormScreen: Aadhaar number is null.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Aadhaar number missing'), backgroundColor: Colors.orange),
+      );
       return;
     }
 
@@ -574,21 +634,32 @@ class _EnrollmentFormScreenState extends ConsumerState<EnrollmentFormScreen> {
     // Filter out incomplete documents
     final docFiles = _documents
         .where((d) => d['file'] != null && d['type'] != null)
-        .map((d) => {
-              'type': d['type'],
-              'file_path': d['file'],
-            })
+        .map((d) => {'type': d['type'], 'file_path': d['file']})
         .toList();
 
-    await ref.read(enrollmentNotifierProvider.notifier).enroll(
-      studentData: studentData,
-      enrollmentData: enrollmentData,
-      documents: docFiles,
-    );
+    LoggerService.info('EnrollmentFormScreen: Sending enrollment payload...');
+    await ref
+        .read(enrollmentNotifierProvider.notifier)
+        .enroll(
+          studentData: studentData,
+          enrollmentData: enrollmentData,
+          documents: docFiles,
+        );
 
-    if (mounted && ref.read(enrollmentNotifierProvider).enrollmentSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enrollment Successful!')));
-      Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+    if (mounted) {
+      final state = ref.read(enrollmentNotifierProvider);
+      if (state.enrollmentSuccess) {
+        LoggerService.info('EnrollmentFormScreen: Enrollment successful!');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Enrollment Successful!'), backgroundColor: Colors.green),
+        );
+        Navigator.pushReplacementNamed(context, AppRouter.dashboard);
+      } else if (state.errorMessage != null) {
+        LoggerService.error('EnrollmentFormScreen: Enrollment failed. Error: ${state.errorMessage}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(state.errorMessage!), backgroundColor: Colors.red),
+        );
+      }
     }
   }
 }

@@ -14,7 +14,7 @@ class AppRouter {
   static const String login = '/login';
   static const String dashboard = '/dashboard';
   static const String splash = '/';
-  
+
   // Feature Routes
   static const String students = '/students';
   static const String enrollment = '/students/enroll';
@@ -31,13 +31,13 @@ class AppRouter {
           builder: (_) => const SplashScreen(),
           settings: settings,
         );
-      
+
       case login:
         return MaterialPageRoute(
           builder: (_) => const LoginScreen(),
           settings: settings,
         );
-      
+
       case dashboard:
         return MaterialPageRoute(
           builder: (_) => const AuthGuard(child: DashboardScreen()),
@@ -63,11 +63,13 @@ class AppRouter {
       case settingsRoute:
         return MaterialPageRoute(
           builder: (_) => AuthGuard(
-            child: ModulePlaceholderScreen(title: _getModuleTitle(settings.name!)),
+            child: ModulePlaceholderScreen(
+              title: _getModuleTitle(settings.name!),
+            ),
           ),
           settings: settings,
         );
-      
+
       default:
         return MaterialPageRoute(
           builder: (_) => const NotFoundScreen(),
@@ -78,13 +80,20 @@ class AppRouter {
 
   static String _getModuleTitle(String route) {
     switch (route) {
-      case students: return 'Student Management';
-      case courses: return 'Course Management';
-      case enquiries: return 'Enquiries & Leads';
-      case transactions: return 'Financial Transactions';
-      case certificates: return 'Certificate Management';
-      case settingsRoute: return 'System Settings';
-      default: return 'Module';
+      case students:
+        return 'Student Management';
+      case courses:
+        return 'Course Management';
+      case enquiries:
+        return 'Enquiries & Leads';
+      case transactions:
+        return 'Financial Transactions';
+      case certificates:
+        return 'Certificate Management';
+      case settingsRoute:
+        return 'System Settings';
+      default:
+        return 'Module';
     }
   }
 }
@@ -161,10 +170,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   void _startNavigationTimer() {
     Future.delayed(const Duration(milliseconds: 1500), () async {
       if (!mounted || _didNavigate) return;
-      
+
       // Wait for auth initialization if it's still loading
       int attempts = 0;
-      while (!ref.read(authStateNotifierProvider).isInitialized && attempts < 10) {
+      while (!ref.read(authStateNotifierProvider).isInitialized &&
+          attempts < 10) {
         await Future.delayed(const Duration(milliseconds: 500));
         attempts++;
         if (!mounted) return;
@@ -172,7 +182,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
       final authState = ref.read(authStateNotifierProvider);
       _didNavigate = true;
-      
+
       if (authState.isAuthenticated) {
         Navigator.of(context).pushReplacementNamed(AppRouter.dashboard);
       } else {
@@ -180,7 +190,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       }
     });
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -196,19 +206,28 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Icon(Icons.construction_rounded, size: 50, color: Colors.white),
+              child: const Icon(
+                Icons.construction_rounded,
+                size: 50,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(height: 32),
             Text(
               'Shahabuddin Training Institute',
-              style: AppTextStyles.heading.copyWith(color: AppColors.textPrimary(context)),
+              style: AppTextStyles.heading.copyWith(
+                color: AppColors.textPrimary(context),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             const SizedBox(
               width: 24,
               height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primary,
+              ),
             ),
           ],
         ),
@@ -220,22 +239,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 class AuthGuard extends ConsumerWidget {
   final Widget child;
   const AuthGuard({super.key, required this.child});
-  
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateNotifierProvider);
     if (!authState.isInitialized) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (!authState.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (ModalRoute.of(context)?.settings.name != AppRouter.login) {
-          Navigator.of(context).pushNamedAndRemoveUntil(
-            AppRouter.login,
-            (route) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil(AppRouter.login, (route) => false);
         }
       });
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -246,13 +262,16 @@ class AuthGuard extends ConsumerWidget {
 
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({super.key});
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background(context),
       appBar: AppBar(
-        title: Text('Page Not Found', style: AppTextStyles.heading.copyWith(fontSize: 18)),
+        title: Text(
+          'Page Not Found',
+          style: AppTextStyles.heading.copyWith(fontSize: 18),
+        ),
         backgroundColor: AppColors.surface(context),
         elevation: 0,
         centerTitle: true,
@@ -263,16 +282,24 @@ class NotFoundScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 64, color: Color(0xFFDC2626)),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 64,
+                color: Color(0xFFDC2626),
+              ),
               const SizedBox(height: 24),
               Text(
                 '404 - Page Not Found',
-                style: AppTextStyles.subheading.copyWith(color: AppColors.textPrimary(context)),
+                style: AppTextStyles.subheading.copyWith(
+                  color: AppColors.textPrimary(context),
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 'The page you are looking for does not exist or has been moved.',
-                style: AppTextStyles.description.copyWith(color: AppColors.textLabel(context)),
+                style: AppTextStyles.description.copyWith(
+                  color: AppColors.textLabel(context),
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
@@ -280,11 +307,15 @@ class NotFoundScreen extends StatelessWidget {
                 width: 200,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pushReplacementNamed(AppRouter.dashboard),
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).pushReplacementNamed(AppRouter.dashboard),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     elevation: 0,
                   ),
                   child: const Text('Go to Dashboard'),

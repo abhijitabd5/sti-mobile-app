@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/student.dart';
 import '../../domain/entities/enrollment.dart';
-import '../../data/repositories/student_repository_impl.dart';
+import 'student_providers.dart';
 import '../../../courses/domain/entities/course.dart';
 
 part 'enrollment_provider.g.dart';
@@ -39,7 +39,9 @@ class EnrollmentState {
     return EnrollmentState(
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      existingStudent: clearStudent ? null : (existingStudent ?? this.existingStudent),
+      existingStudent: clearStudent
+          ? null
+          : (existingStudent ?? this.existingStudent),
       lastCheckedAadhaar: lastCheckedAadhaar ?? this.lastCheckedAadhaar,
       availableCourses: availableCourses ?? this.availableCourses,
       createdEnrollment: createdEnrollment ?? this.createdEnrollment,
@@ -58,7 +60,9 @@ class EnrollmentNotifier extends _$EnrollmentNotifier {
 
   Future<void> _loadCourses() async {
     try {
-      final courses = await ref.read(studentRepositoryProvider).getAvailableCourses();
+      final courses = await ref
+          .read(studentRepositoryProvider)
+          .getAvailableCourses();
       state = state.copyWith(availableCourses: courses);
     } catch (e) {
       state = state.copyWith(errorMessage: 'Failed to load courses');
@@ -67,13 +71,15 @@ class EnrollmentNotifier extends _$EnrollmentNotifier {
 
   Future<void> checkAadhaar(String aadhaar) async {
     state = state.copyWith(
-      isLoading: true, 
-      errorMessage: null, 
+      isLoading: true,
+      errorMessage: null,
       clearStudent: true,
       lastCheckedAadhaar: aadhaar,
     );
     try {
-      final student = await ref.read(studentRepositoryProvider).checkAadhaar(aadhaar);
+      final student = await ref
+          .read(studentRepositoryProvider)
+          .checkAadhaar(aadhaar);
       state = state.copyWith(isLoading: false, existingStudent: student);
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
@@ -88,7 +94,7 @@ class EnrollmentNotifier extends _$EnrollmentNotifier {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final repository = ref.read(studentRepositoryProvider);
-      
+
       final enrollment = await repository.enrollStudent(
         studentData: studentData,
         enrollmentData: enrollmentData,

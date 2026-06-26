@@ -27,7 +27,6 @@ import 'app_text_styles.dart';
 ///
 /// ─────────────────────────────────────────────────────────────────────────────
 
-
 // ─────────────────────────────────────────────────────────────────────────────
 // STATUS ENUMS — one per feature
 // ─────────────────────────────────────────────────────────────────────────────
@@ -46,7 +45,6 @@ enum EnquiryStatus { unread, read, discard }
 
 /// 2-state: Hard copy delivery (toggle)
 enum DeliveryStatus { pending, delivered }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // STATUS CONFIG — maps each enum value to visual properties
@@ -189,17 +187,15 @@ final _deliveryStatusConfig = {
   ),
 };
 
-
 // ─────────────────────────────────────────────────────────────────────────────
 // BADGE SIZE
 // ─────────────────────────────────────────────────────────────────────────────
 
 enum StatusBadgeSize {
-  small,  // 11px — for tight list rows, secondary info
+  small, // 11px — for tight list rows, secondary info
   medium, // 12px — default, most cards
-  large,  // 13px — detail screens, prominent display
+  large, // 13px — detail screens, prominent display
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AppStatusBadge — READ ONLY
@@ -254,9 +250,9 @@ class AppStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fontSize, iconSize, hPad, vPad) = switch (size) {
-      StatusBadgeSize.small  => (10.0, 10.0, 6.0, 3.0),
+      StatusBadgeSize.small => (10.0, 10.0, 6.0, 3.0),
       StatusBadgeSize.medium => (11.0, 12.0, 8.0, 4.0),
-      StatusBadgeSize.large  => (13.0, 14.0, 10.0, 5.0),
+      StatusBadgeSize.large => (13.0, 14.0, 10.0, 5.0),
     };
 
     return Container(
@@ -264,20 +260,13 @@ class AppStatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: _config.bg(context),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(
-          color: _config.border(context),
-          width: 1,
-        ),
+        border: Border.all(color: _config.border(context), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (showIcon && _config.icon != null) ...[
-            Icon(
-              _config.icon,
-              size: iconSize,
-              color: _config.text(context),
-            ),
+            Icon(_config.icon, size: iconSize, color: _config.text(context)),
             SizedBox(width: hPad * 0.5),
           ],
           Text(
@@ -294,7 +283,6 @@ class AppStatusBadge extends StatelessWidget {
     );
   }
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AppStatusToggle — INTERACTIVE
@@ -317,7 +305,7 @@ class AppStatusToggle extends StatelessWidget {
 
   final bool _isChipMode;
   final List<_ToggleOption>? _options;
-  final VoidCallback? _onToggle;   // for 2-state switch mode
+  final VoidCallback? _onToggle; // for 2-state switch mode
 
   final bool isLoading;
 
@@ -328,16 +316,20 @@ class AppStatusToggle extends StatelessWidget {
     required bool isActive,
     required ValueChanged<bool> onChanged,
     this.isLoading = false,
-  })  : _currentLabel  = isActive ? 'Active' : 'Inactive',
-        _currentBg     = isActive ? AppColors.statusGreenBg : AppColors.statusGrayBg,
-        _currentText   = isActive ? AppColors.statusGreenText : AppColors.statusGrayText,
-        _currentBorder = isActive ? AppColors.statusGreenBorder : AppColors.statusGrayBorder,
-        _currentIcon   = isActive
-            ? Icons.check_circle_outline_rounded
-            : Icons.remove_circle_outline_rounded,
-        _isChipMode = false,
-        _options    = null,
-        _onToggle   = () => onChanged(!isActive);
+  }) : _currentLabel = isActive ? 'Active' : 'Inactive',
+       _currentBg = isActive ? AppColors.statusGreenBg : AppColors.statusGrayBg,
+       _currentText = isActive
+           ? AppColors.statusGreenText
+           : AppColors.statusGrayText,
+       _currentBorder = isActive
+           ? AppColors.statusGreenBorder
+           : AppColors.statusGrayBorder,
+       _currentIcon = isActive
+           ? Icons.check_circle_outline_rounded
+           : Icons.remove_circle_outline_rounded,
+       _isChipMode = false,
+       _options = null,
+       _onToggle = () => onChanged(!isActive);
 
   // ── 2-state toggle: Hard copy delivery ──────────────────────────────────────
   AppStatusToggle.delivery({
@@ -345,16 +337,22 @@ class AppStatusToggle extends StatelessWidget {
     required bool isDelivered,
     required ValueChanged<bool> onChanged,
     this.isLoading = false,
-  })  : _currentLabel  = isDelivered ? 'Delivered' : 'Pending',
-        _currentBg     = isDelivered ? AppColors.statusGreenBg : AppColors.statusAmberBg,
-        _currentText   = isDelivered ? AppColors.statusGreenText : AppColors.statusAmberText,
-        _currentBorder = isDelivered ? AppColors.statusGreenBorder : AppColors.statusAmberBorder,
-        _currentIcon   = isDelivered
-            ? Icons.done_all_rounded
-            : Icons.local_shipping_outlined,
-        _isChipMode = false,
-        _options    = null,
-        _onToggle   = () => onChanged(!isDelivered);
+  }) : _currentLabel = isDelivered ? 'Delivered' : 'Pending',
+       _currentBg = isDelivered
+           ? AppColors.statusGreenBg
+           : AppColors.statusAmberBg,
+       _currentText = isDelivered
+           ? AppColors.statusGreenText
+           : AppColors.statusAmberText,
+       _currentBorder = isDelivered
+           ? AppColors.statusGreenBorder
+           : AppColors.statusAmberBorder,
+       _currentIcon = isDelivered
+           ? Icons.done_all_rounded
+           : Icons.local_shipping_outlined,
+       _isChipMode = false,
+       _options = null,
+       _onToggle = () => onChanged(!isDelivered);
 
   // ── 3-state chip: Enquiry status ─────────────────────────────────────────────
   //    Shows 3 chips, admin taps the desired state
@@ -363,55 +361,54 @@ class AppStatusToggle extends StatelessWidget {
     required EnquiryStatus status,
     required ValueChanged<EnquiryStatus> onChanged,
     this.isLoading = false,
-  })  : _currentLabel  = _enquiryStatusConfig[status]!.label,
-        _currentBg     = _enquiryStatusConfig[status]!.bg,
-        _currentText   = _enquiryStatusConfig[status]!.text,
-        _currentBorder = _enquiryStatusConfig[status]!.border,
-        _currentIcon   = _enquiryStatusConfig[status]!.icon,
-        _isChipMode = true,
-        _options    = [
-          _ToggleOption(
-            label: 'Unread',
-            icon: Icons.mark_email_unread_outlined,
-            isSelected: status == EnquiryStatus.unread,
-            bg: AppColors.statusAmberBg,
-            text: AppColors.statusAmberText,
-            border: AppColors.statusAmberBorder,
-            onTap: () => onChanged(EnquiryStatus.unread),
-          ),
-          _ToggleOption(
-            label: 'Read',
-            icon: Icons.mark_email_read_outlined,
-            isSelected: status == EnquiryStatus.read,
-            bg: AppColors.statusBlueBg,
-            text: AppColors.statusBlueText,
-            border: AppColors.statusBlueBorder,
-            onTap: () => onChanged(EnquiryStatus.read),
-          ),
-          _ToggleOption(
-            label: 'Discard',
-            icon: Icons.delete_outline_rounded,
-            isSelected: status == EnquiryStatus.discard,
-            bg: AppColors.statusGrayBg,
-            text: AppColors.statusGrayText,
-            border: AppColors.statusGrayBorder,
-            onTap: () => onChanged(EnquiryStatus.discard),
-          ),
-        ],
-        _onToggle = null;
+  }) : _currentLabel = _enquiryStatusConfig[status]!.label,
+       _currentBg = _enquiryStatusConfig[status]!.bg,
+       _currentText = _enquiryStatusConfig[status]!.text,
+       _currentBorder = _enquiryStatusConfig[status]!.border,
+       _currentIcon = _enquiryStatusConfig[status]!.icon,
+       _isChipMode = true,
+       _options = [
+         _ToggleOption(
+           label: 'Unread',
+           icon: Icons.mark_email_unread_outlined,
+           isSelected: status == EnquiryStatus.unread,
+           bg: AppColors.statusAmberBg,
+           text: AppColors.statusAmberText,
+           border: AppColors.statusAmberBorder,
+           onTap: () => onChanged(EnquiryStatus.unread),
+         ),
+         _ToggleOption(
+           label: 'Read',
+           icon: Icons.mark_email_read_outlined,
+           isSelected: status == EnquiryStatus.read,
+           bg: AppColors.statusBlueBg,
+           text: AppColors.statusBlueText,
+           border: AppColors.statusBlueBorder,
+           onTap: () => onChanged(EnquiryStatus.read),
+         ),
+         _ToggleOption(
+           label: 'Discard',
+           icon: Icons.delete_outline_rounded,
+           isSelected: status == EnquiryStatus.discard,
+           bg: AppColors.statusGrayBg,
+           text: AppColors.statusGrayText,
+           border: AppColors.statusGrayBorder,
+           onTap: () => onChanged(EnquiryStatus.discard),
+         ),
+       ],
+       _onToggle = null;
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
       return const SizedBox(
-        width: 24, height: 24,
+        width: 24,
+        height: 24,
         child: CircularProgressIndicator(strokeWidth: 2),
       );
     }
 
-    return _isChipMode
-        ? _buildChipGroup(context)
-        : _buildSwitchRow(context);
+    return _isChipMode ? _buildChipGroup(context) : _buildSwitchRow(context);
   }
 
   // Switch row: [Badge] ─────────── [Switch]
@@ -487,9 +484,7 @@ class AppStatusToggle extends StatelessWidget {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: opt.isSelected
-              ? opt.bg(context)
-              : AppColors.surface(context),
+          color: opt.isSelected ? opt.bg(context) : AppColors.surface(context),
           borderRadius: BorderRadius.circular(100),
           border: Border.all(
             color: opt.isSelected
@@ -547,7 +542,6 @@ class _ToggleOption {
     required this.onTap,
   });
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // QUICK USAGE REFERENCE

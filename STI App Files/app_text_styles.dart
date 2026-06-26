@@ -19,9 +19,9 @@ class AppTextStyles {
   static const Color _slate700 = Color(0xFF334155);
   static const Color _slate500 = Color(0xFF64748B);
   static const Color _slate400 = Color(0xFF94A3B8);
-  static const Color _blue600  = Color(0xFF2563EB);
+  static const Color _blue600 = Color(0xFF2563EB);
   static const Color _amber700 = Color(0xFFB45309);
-  static const Color _red600   = Color(0xFFDC2626);
+  static const Color _red600 = Color(0xFFDC2626);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 1. HEADING
@@ -262,7 +262,6 @@ class AppTextStyles {
   );
 }
 
-
 // ─────────────────────────────────────────────────────────────────────────────
 // InfoBanner — reusable widget for the "info" role
 // ─────────────────────────────────────────────────────────────────────────────
@@ -301,15 +300,12 @@ class InfoBanner extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: const Color(0xFF2563EB)),
           const SizedBox(width: 8),
-          Expanded(
-            child: Text(message, style: AppTextStyles.info),
-          ),
+          Expanded(child: Text(message, style: AppTextStyles.info)),
         ],
       ),
     );
   }
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // WarningBanner — reusable widget for soft warnings
@@ -338,9 +334,7 @@ class WarningBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(8),
-        border: Border(
-          left: BorderSide(color: color, width: 3),
-        ),
+        border: Border(left: BorderSide(color: color, width: 3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,7 +360,6 @@ class WarningBanner extends StatelessWidget {
     );
   }
 }
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LabelValueRow — reusable inline label + value row
@@ -407,9 +400,7 @@ class LabelValueRow extends StatelessWidget {
             width: 140,
             child: Text('$label :', style: AppTextStyles.label),
           ),
-          Expanded(
-            child: Text(value, style: valueStyle),
-          ),
+          Expanded(child: Text(value, style: valueStyle)),
         ],
       ),
     );

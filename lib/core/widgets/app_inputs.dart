@@ -57,6 +57,7 @@ class AppDropdown<T> extends StatelessWidget {
         ],
         DropdownButtonFormField<T>(
           value: value,
+          isExpanded: true,
           items: items,
           onChanged: onChanged,
           validator: validator,
@@ -84,7 +85,7 @@ class AppDropdown<T> extends StatelessWidget {
         color: AppColors.textMuted(context),
         fontWeight: FontWeight.w400,
       ),
-      prefixIcon: prefixIcon != null 
+      prefixIcon: prefixIcon != null
           ? Padding(padding: const EdgeInsets.all(12), child: prefixIcon)
           : null,
       filled: true,
@@ -145,7 +146,9 @@ class AppDatePickerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = TextEditingController(
-      text: selectedDate != null ? DateFormat('dd MMM yyyy').format(selectedDate!) : '',
+      text: selectedDate != null
+          ? DateFormat('dd MMM yyyy').format(selectedDate!)
+          : '',
     );
 
     return Column(
@@ -200,9 +203,7 @@ class AppDatePickerField extends StatelessWidget {
               onSurface: AppColors.textPrimary(context),
             ),
             textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
-              ),
+              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             ),
           ),
           child: child!,
@@ -294,15 +295,21 @@ class AppFilePicker extends StatelessWidget {
             color: AppColors.background(context),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: fileName != null ? AppColors.primary : AppColors.border(context),
+              color: fileName != null
+                  ? AppColors.primary
+                  : AppColors.border(context),
               width: fileName != null ? 1.5 : 1,
             ),
           ),
           child: Row(
             children: [
               Icon(
-                fileName != null ? Icons.description_rounded : Icons.cloud_upload_outlined,
-                color: fileName != null ? AppColors.primary : AppColors.textMuted(context),
+                fileName != null
+                    ? Icons.description_rounded
+                    : Icons.cloud_upload_outlined,
+                color: fileName != null
+                    ? AppColors.primary
+                    : AppColors.textMuted(context),
                 size: 20,
               ),
               const SizedBox(width: 12),
@@ -310,7 +317,9 @@ class AppFilePicker extends StatelessWidget {
                 child: Text(
                   fileName ?? 'Select File (JPG, PNG, PDF)',
                   style: AppTextStyles.metadata.copyWith(
-                    color: fileName != null ? AppColors.textPrimary(context) : AppColors.textMuted(context),
+                    color: fileName != null
+                        ? AppColors.textPrimary(context)
+                        : AppColors.textMuted(context),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

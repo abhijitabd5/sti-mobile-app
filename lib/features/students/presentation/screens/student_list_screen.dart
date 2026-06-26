@@ -39,15 +39,23 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
       backgroundColor: AppColors.background(context),
       drawer: const AppDrawer(),
       appBar: AppBar(
-        title: Text('Student Management', style: AppTextStyles.heading.copyWith(fontSize: 20)),
+        title: Text(
+          'Student Management',
+          style: AppTextStyles.heading.copyWith(fontSize: 20),
+        ),
         backgroundColor: AppColors.surface(context),
         elevation: 0,
         centerTitle: true,
         iconTheme: IconThemeData(color: AppColors.textPrimary(context)),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh_rounded, color: AppColors.textPrimary(context)),
-            onPressed: () => ref.read(studentListNotifierProvider.notifier).fetchStudents(refresh: true),
+            icon: Icon(
+              Icons.refresh_rounded,
+              color: AppColors.textPrimary(context),
+            ),
+            onPressed: () => ref
+                .read(studentListNotifierProvider.notifier)
+                .fetchStudents(refresh: true),
           ),
           const SizedBox(width: 8),
         ],
@@ -56,9 +64,7 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
         children: [
           _buildHeader(context),
           _buildFilters(context, state),
-          Expanded(
-            child: _buildStudentList(context, state),
-          ),
+          Expanded(child: _buildStudentList(context, state)),
         ],
       ),
     );
@@ -73,23 +79,33 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'All Students',
-                    style: AppTextStyles.subheading.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    'Manage enrollments and profiles',
-                    style: AppTextStyles.metadata.copyWith(color: AppColors.textLabel(context)),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'All Students',
+                      style: AppTextStyles.subheading.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Manage enrollments and profiles',
+                      style: AppTextStyles.metadata.copyWith(
+                        color: AppColors.textLabel(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               AppButton.primary(
                 text: 'Enroll Student',
                 size: AppButtonSize.small,
-                icon: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+                icon: const Icon(
+                  Icons.add_rounded,
+                  size: 18,
+                  color: Colors.white,
+                ),
                 onPressed: () => _showAadhaarCheckModal(context),
               ),
             ],
@@ -115,21 +131,33 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                   height: 44,
                   child: TextField(
                     controller: _searchController,
-                    onChanged: (val) => ref.read(studentListNotifierProvider.notifier).updateSearch(val),
+                    onChanged: (val) => ref
+                        .read(studentListNotifierProvider.notifier)
+                        .updateSearch(val),
                     decoration: InputDecoration(
                       hintText: 'Search by name, ID or mobile...',
                       hintStyle: AppTextStyles.metadata,
-                      prefixIcon: Icon(Icons.search_rounded, size: 20, color: AppColors.textLabel(context)),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: AppColors.textLabel(context),
+                      ),
                       filled: true,
                       fillColor: AppColors.background(context),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.border(context)),
+                        borderSide: BorderSide(
+                          color: AppColors.border(context),
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.border(context)),
+                        borderSide: BorderSide(
+                          color: AppColors.border(context),
+                        ),
                       ),
                     ),
                   ),
@@ -137,20 +165,27 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
               ),
               const SizedBox(width: 12),
               GestureDetector(
-                onTap: () => setState(() => _isFilterExpanded = !_isFilterExpanded),
+                onTap: () =>
+                    setState(() => _isFilterExpanded = !_isFilterExpanded),
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: _isFilterExpanded ? AppColors.primary.withOpacity(0.1) : AppColors.background(context),
+                    color: _isFilterExpanded
+                        ? AppColors.primary.withOpacity(0.1)
+                        : AppColors.background(context),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: _isFilterExpanded ? AppColors.primary : AppColors.border(context),
+                      color: _isFilterExpanded
+                          ? AppColors.primary
+                          : AppColors.border(context),
                     ),
                   ),
                   child: Icon(
                     Icons.filter_list_rounded,
                     size: 20,
-                    color: _isFilterExpanded ? AppColors.primary : AppColors.textPrimary(context),
+                    color: _isFilterExpanded
+                        ? AppColors.primary
+                        : AppColors.textPrimary(context),
                   ),
                 ),
               ),
@@ -164,7 +199,9 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                   child: AppDatePickerField(
                     hint: 'Created From',
                     selectedDate: state.fromDate,
-                    onDateSelected: (date) => ref.read(studentListNotifierProvider.notifier).updateDateRange(date, state.toDate),
+                    onDateSelected: (date) => ref
+                        .read(studentListNotifierProvider.notifier)
+                        .updateDateRange(date, state.toDate),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -172,7 +209,9 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                   child: AppDatePickerField(
                     hint: 'Created To',
                     selectedDate: state.toDate,
-                    onDateSelected: (date) => ref.read(studentListNotifierProvider.notifier).updateDateRange(state.fromDate, date),
+                    onDateSelected: (date) => ref
+                        .read(studentListNotifierProvider.notifier)
+                        .updateDateRange(state.fromDate, date),
                   ),
                 ),
               ],
@@ -184,9 +223,16 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                 TextButton(
                   onPressed: () {
                     _searchController.clear();
-                    ref.read(studentListNotifierProvider.notifier).clearFilters();
+                    ref
+                        .read(studentListNotifierProvider.notifier)
+                        .clearFilters();
                   },
-                  child: Text('Clear Filters', style: AppTextStyles.metadata.copyWith(color: const Color(0xFFDC2626))),
+                  child: Text(
+                    'Clear Filters',
+                    style: AppTextStyles.metadata.copyWith(
+                      color: const Color(0xFFDC2626),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -206,11 +252,18 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.people_outline_rounded, size: 64, color: AppColors.textMuted(context)),
+            Icon(
+              Icons.people_outline_rounded,
+              size: 64,
+              color: AppColors.textMuted(context),
+            ),
             const SizedBox(height: 16),
             Text('No students found', style: AppTextStyles.subheading),
             const SizedBox(height: 8),
-            Text('Try adjusting your search or filters', style: AppTextStyles.metadata),
+            Text(
+              'Try adjusting your search or filters',
+              style: AppTextStyles.metadata,
+            ),
           ],
         ),
       );
@@ -250,7 +303,9 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                 backgroundColor: AppColors.primary.withOpacity(0.1),
                 child: Text(
                   student.name[0].toUpperCase(),
-                  style: AppTextStyles.subheading.copyWith(color: AppColors.primary),
+                  style: AppTextStyles.subheading.copyWith(
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -263,18 +318,25 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                       children: [
                         Text(
                           student.name,
-                          style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+                          style: AppTextStyles.label.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
                         ),
                         Text(
                           student.studentId,
-                          style: AppTextStyles.metadata.copyWith(fontWeight: FontWeight.w700),
+                          style: AppTextStyles.metadata.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text(
                       student.mobile,
-                      style: AppTextStyles.metadata.copyWith(color: AppColors.textLabel(context)),
+                      style: AppTextStyles.metadata.copyWith(
+                        color: AppColors.textLabel(context),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -285,7 +347,9 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                           children: [
                             Text(
                               'Login',
-                              style: AppTextStyles.metadata.copyWith(fontSize: 11),
+                              style: AppTextStyles.metadata.copyWith(
+                                fontSize: 11,
+                              ),
                             ),
                             const SizedBox(width: 4),
                             SizedBox(
@@ -294,7 +358,11 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
                                 scale: 0.7,
                                 child: Switch(
                                   value: student.allowLogin,
-                                  onChanged: (val) => ref.read(studentListNotifierProvider.notifier).toggleLogin(student.id, val),
+                                  onChanged: (val) => ref
+                                      .read(
+                                        studentListNotifierProvider.notifier,
+                                      )
+                                      .toggleLogin(student.id, val),
                                   activeColor: AppColors.primary,
                                 ),
                               ),
@@ -321,11 +389,23 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
               ),
               Row(
                 children: [
-                  _ActionButton(icon: Icons.edit_outlined, color: AppColors.primary, onTap: () {}),
+                  _ActionButton(
+                    icon: Icons.edit_outlined,
+                    color: AppColors.primary,
+                    onTap: () {},
+                  ),
                   const SizedBox(width: 8),
-                  _ActionButton(icon: Icons.file_present_rounded, color: const Color(0xFF8B5CF6), onTap: () {}),
+                  _ActionButton(
+                    icon: Icons.file_present_rounded,
+                    color: const Color(0xFF8B5CF6),
+                    onTap: () {},
+                  ),
                   const SizedBox(width: 8),
-                  _ActionButton(icon: Icons.delete_outline_rounded, color: const Color(0xFFDC2626), onTap: () => _confirmDelete(context, student)),
+                  _ActionButton(
+                    icon: Icons.delete_outline_rounded,
+                    color: const Color(0xFFDC2626),
+                    onTap: () => _confirmDelete(context, student),
+                  ),
                 ],
               ),
             ],
@@ -337,11 +417,20 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
 
   Widget _getFeeStatusBadge(String status) {
     if (status.toLowerCase() == 'paid') {
-      return AppStatusBadge.active(ActiveStatus.active, size: StatusBadgeSize.small); // Green
+      return AppStatusBadge.active(
+        ActiveStatus.active,
+        size: StatusBadgeSize.small,
+      ); // Green
     } else if (status.toLowerCase() == 'overdue') {
-      return AppStatusBadge.active(ActiveStatus.inactive, size: StatusBadgeSize.small); // Gray/Red?
+      return AppStatusBadge.active(
+        ActiveStatus.inactive,
+        size: StatusBadgeSize.small,
+      ); // Gray/Red?
     } else {
-      return AppStatusBadge.enquiry(EnquiryStatus.unread, size: StatusBadgeSize.small); // Amber/Due
+      return AppStatusBadge.enquiry(
+        EnquiryStatus.unread,
+        size: StatusBadgeSize.small,
+      ); // Amber/Due
     }
   }
 
@@ -357,13 +446,20 @@ class _StudentListScreenState extends ConsumerState<StudentListScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete Student'),
-        content: Text('Are you sure you want to delete ${student.name} (${student.studentId})? This action cannot be undone.'),
+        content: Text(
+          'Are you sure you want to delete ${student.name} (${student.studentId})? This action cannot be undone.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              ref.read(studentListNotifierProvider.notifier).deleteStudent(student.id);
+              ref
+                  .read(studentListNotifierProvider.notifier)
+                  .deleteStudent(student.id);
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
@@ -378,7 +474,11 @@ class _ActionButton extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  const _ActionButton({required this.icon, required this.color, required this.onTap});
+  const _ActionButton({
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -432,7 +532,8 @@ class _AadhaarCheckModalState extends ConsumerState<AadhaarCheckModal> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const InfoBanner(
-              message: 'Check if student is already registered with their 12-digit Aadhaar number.',
+              message:
+                  'Check if student is already registered with their 12-digit Aadhaar number.',
             ),
             const SizedBox(height: 20),
             AppTextField(
@@ -444,7 +545,8 @@ class _AadhaarCheckModalState extends ConsumerState<AadhaarCheckModal> {
               type: AppTextFieldType.number,
               maxLength: 12,
               validator: (val) {
-                if (val == null || val.length != 12) return 'Enter 12-digit Aadhaar';
+                if (val == null || val.length != 12)
+                  return 'Enter 12-digit Aadhaar';
                 return null;
               },
             ),
@@ -453,7 +555,9 @@ class _AadhaarCheckModalState extends ConsumerState<AadhaarCheckModal> {
       ),
       actions: [
         TextButton(
-          onPressed: enrollmentState.isLoading ? null : () => Navigator.pop(context),
+          onPressed: enrollmentState.isLoading
+              ? null
+              : () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
         AppButton.primary(
@@ -469,17 +573,22 @@ class _AadhaarCheckModalState extends ConsumerState<AadhaarCheckModal> {
   Future<void> _handleCheck() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await ref.read(enrollmentNotifierProvider.notifier).checkAadhaar(_controller.text);
-    
+    await ref
+        .read(enrollmentNotifierProvider.notifier)
+        .checkAadhaar(_controller.text);
+
     if (mounted) {
       final state = ref.read(enrollmentNotifierProvider);
       if (state.errorMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(state.errorMessage!), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(state.errorMessage!),
+            backgroundColor: Colors.red,
+          ),
         );
         return;
       }
-      
+
       Navigator.pop(context); // Close modal
       Navigator.pushNamed(context, AppRouter.enrollment);
     }

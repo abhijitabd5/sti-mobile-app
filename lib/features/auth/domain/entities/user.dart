@@ -21,7 +21,7 @@ class User with _$User {
     DateTime? updatedAt,
     DateTime? emailVerifiedAt,
   }) = _User;
-  
+
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 }
 
@@ -29,10 +29,10 @@ class User with _$User {
 extension UserExtension on User {
   // Check if user is admin
   bool get isAdmin => role.toLowerCase() == 'admin';
-  
+
   // Check if user is super admin
   bool get isSuperAdmin => role.toLowerCase() == 'super_admin';
-  
+
   // Get display name
   String get displayName {
     if (name.trim().isNotEmpty) return name.trim();
@@ -42,7 +42,7 @@ extension UserExtension on User {
     if ((mobile ?? '').trim().isNotEmpty) return mobile!.trim();
     return 'Admin';
   }
-  
+
   // Get initials for avatar
   String get initials {
     final source = displayName;
@@ -56,13 +56,14 @@ extension UserExtension on User {
       return fallback.isNotEmpty ? fallback[0].toUpperCase() : 'A';
     }
   }
-  
+
   // Check if email is verified
   bool get isEmailVerified => emailVerifiedAt != null;
-  
+
   // Check if user has phone number
   bool get hasPhone => phone != null && phone!.isNotEmpty;
-  
+
   // Check if user has avatar
-  bool get hasAvatar => (profileImage ?? avatar) != null && (profileImage ?? avatar)!.isNotEmpty;
+  bool get hasAvatar =>
+      (profileImage ?? avatar) != null && (profileImage ?? avatar)!.isNotEmpty;
 }

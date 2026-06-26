@@ -11,23 +11,29 @@ import '../../../auth/domain/entities/user.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
-  
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
-    
+
     return Scaffold(
       backgroundColor: AppColors.background(context),
       drawer: const AppDrawer(),
       appBar: AppBar(
-        title: Text('Dashboard', style: AppTextStyles.heading.copyWith(fontSize: 20)),
+        title: Text(
+          'Dashboard',
+          style: AppTextStyles.heading.copyWith(fontSize: 20),
+        ),
         backgroundColor: AppColors.surface(context),
         elevation: 0,
         centerTitle: true,
         iconTheme: IconThemeData(color: AppColors.textPrimary(context)),
         actions: [
           IconButton(
-            icon: Icon(Icons.notifications_none_rounded, color: AppColors.textPrimary(context)),
+            icon: Icon(
+              Icons.notifications_none_rounded,
+              color: AppColors.textPrimary(context),
+            ),
             onPressed: () {},
           ),
           const SizedBox(width: 8),
@@ -40,24 +46,24 @@ class DashboardScreen extends ConsumerWidget {
           children: [
             // Welcome Section
             _buildWelcome(context, user?.displayName ?? 'Admin'),
-            
+
             const SizedBox(height: 28),
-            
+
             // Statistics Grid
             _buildStatsGrid(context),
-            
+
             const SizedBox(height: 28),
 
             // Enrollment Trend Graph
             _buildEnrollmentChart(context),
 
             const SizedBox(height: 28),
-            
+
             // Quick Actions
             _buildQuickActions(context),
-            
+
             const SizedBox(height: 28),
-            
+
             // Recent Activity
             _buildRecentActivity(context),
           ],
@@ -76,7 +82,9 @@ class DashboardScreen extends ConsumerWidget {
       children: [
         Text(
           'Welcome back,',
-          style: AppTextStyles.label.copyWith(color: AppColors.textLabel(context)),
+          style: AppTextStyles.label.copyWith(
+            color: AppColors.textLabel(context),
+          ),
         ),
         Text(
           name,
@@ -172,7 +180,9 @@ class DashboardScreen extends ConsumerWidget {
               Text(
                 trend,
                 style: AppTextStyles.metadata.copyWith(
-                  color: isNegative ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                  color: isNegative
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFF10B981),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -221,7 +231,10 @@ class DashboardScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Enrollment Trend', style: AppTextStyles.subheading),
-              AppStatusBadge.active(ActiveStatus.active, size: StatusBadgeSize.small),
+              AppStatusBadge.active(
+                ActiveStatus.active,
+                size: StatusBadgeSize.small,
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -239,19 +252,33 @@ class DashboardScreen extends ConsumerWidget {
                 ),
                 titlesData: FlTitlesData(
                   show: true,
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 22,
                       interval: 1,
                       getTitlesWidget: (value, meta) {
-                        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                        const days = [
+                          'Mon',
+                          'Tue',
+                          'Wed',
+                          'Thu',
+                          'Fri',
+                          'Sat',
+                          'Sun',
+                        ];
                         if (value >= 0 && value < 7) {
                           return Text(
                             days[value.toInt()],
-                            style: AppTextStyles.metadata.copyWith(fontSize: 10),
+                            style: AppTextStyles.metadata.copyWith(
+                              fontSize: 10,
+                            ),
                           );
                         }
                         return const Text('');
@@ -319,10 +346,30 @@ class DashboardScreen extends ConsumerWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildActionItem(context, 'New Student', Icons.person_add_rounded, AppColors.primary),
-              _buildActionItem(context, 'Add Course', Icons.add_task_rounded, const Color(0xFF10B981)),
-              _buildActionItem(context, 'Pay Fee', Icons.payment_rounded, const Color(0xFFF59E0B)),
-              _buildActionItem(context, 'Certificate', Icons.verified_rounded, const Color(0xFF8B5CF6)),
+              _buildActionItem(
+                context,
+                'New Student',
+                Icons.person_add_rounded,
+                AppColors.primary,
+              ),
+              _buildActionItem(
+                context,
+                'Add Course',
+                Icons.add_task_rounded,
+                const Color(0xFF10B981),
+              ),
+              _buildActionItem(
+                context,
+                'Pay Fee',
+                Icons.payment_rounded,
+                const Color(0xFFF59E0B),
+              ),
+              _buildActionItem(
+                context,
+                'Certificate',
+                Icons.verified_rounded,
+                const Color(0xFF8B5CF6),
+              ),
             ],
           ),
         ),
@@ -330,7 +377,12 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildActionItem(BuildContext context, String label, IconData icon, Color color) {
+  Widget _buildActionItem(
+    BuildContext context,
+    String label,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       margin: const EdgeInsets.only(right: 16),
       width: 100,
@@ -454,10 +506,7 @@ class DashboardScreen extends ConsumerWidget {
             ],
           ),
         ),
-        Text(
-          time,
-          style: AppTextStyles.metadata.copyWith(fontSize: 10),
-        ),
+        Text(time, style: AppTextStyles.metadata.copyWith(fontSize: 10)),
       ],
     );
   }

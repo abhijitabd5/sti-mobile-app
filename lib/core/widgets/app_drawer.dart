@@ -18,8 +18,12 @@ class AppDrawer extends ConsumerWidget {
       backgroundColor: AppColors.surface(context),
       child: Column(
         children: [
-          _buildHeader(context, user?.displayName ?? 'Admin', user?.initials ?? 'A'),
-          
+          _buildHeader(
+            context,
+            user?.displayName ?? 'Admin',
+            user?.initials ?? 'A',
+          ),
+
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -66,12 +70,12 @@ class AppDrawer extends ConsumerWidget {
                   route: '/certificates',
                   isActive: currentRoute == '/certificates',
                 ),
-                
+
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   child: Divider(),
                 ),
-                
+
                 _DrawerItem(
                   icon: Icons.settings_outlined,
                   label: 'Settings',
@@ -81,7 +85,7 @@ class AppDrawer extends ConsumerWidget {
               ],
             ),
           ),
-          
+
           _buildFooter(context, ref),
         ],
       ),
@@ -97,9 +101,7 @@ class AppDrawer extends ConsumerWidget {
         bottom: 24,
       ),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.border(context)),
-        ),
+        border: Border(bottom: BorderSide(color: AppColors.border(context))),
       ),
       child: Row(
         children: [
@@ -142,9 +144,7 @@ class AppDrawer extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: AppColors.border(context)),
-        ),
+        border: Border(top: BorderSide(color: AppColors.border(context))),
       ),
       child: ListTile(
         onTap: () => _handleLogout(context, ref),
@@ -203,13 +203,13 @@ class _DrawerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isActive ? AppColors.primary : AppColors.textLabel(context);
-    
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: ListTile(
-        onTap: isActive 
-          ? () => Navigator.pop(context)
-          : () => Navigator.pushReplacementNamed(context, route),
+        onTap: isActive
+            ? () => Navigator.pop(context)
+            : () => Navigator.pushReplacementNamed(context, route),
         leading: Icon(
           isActive ? (activeIcon ?? icon) : icon,
           color: color,

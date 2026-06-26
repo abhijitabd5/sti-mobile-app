@@ -42,6 +42,7 @@ mixin _$Enrollment {
   @JsonKey(name: 'mess_opted')
   bool get messOpted => throw _privateConstructorUsedError;
   String? get remarks => throw _privateConstructorUsedError;
+  @JsonKey(includeToJson: false)
   Course? get course => throw _privateConstructorUsedError;
   @JsonKey(name: 'created_at')
   dynamic get createdAt => throw _privateConstructorUsedError;
@@ -76,7 +77,7 @@ abstract class $EnrollmentCopyWith<$Res> {
     @JsonKey(name: 'hostel_opted') bool hostelOpted,
     @JsonKey(name: 'mess_opted') bool messOpted,
     String? remarks,
-    Course? course,
+    @JsonKey(includeToJson: false) Course? course,
     @JsonKey(name: 'created_at') dynamic createdAt,
   });
 
@@ -213,7 +214,7 @@ abstract class _$$EnrollmentImplCopyWith<$Res>
     @JsonKey(name: 'hostel_opted') bool hostelOpted,
     @JsonKey(name: 'mess_opted') bool messOpted,
     String? remarks,
-    Course? course,
+    @JsonKey(includeToJson: false) Course? course,
     @JsonKey(name: 'created_at') dynamic createdAt,
   });
 
@@ -329,7 +330,7 @@ class _$EnrollmentImpl extends _Enrollment {
     @JsonKey(name: 'hostel_opted') this.hostelOpted = false,
     @JsonKey(name: 'mess_opted') this.messOpted = false,
     this.remarks,
-    this.course,
+    @JsonKey(includeToJson: false) this.course,
     @JsonKey(name: 'created_at') this.createdAt,
   }) : super._();
 
@@ -370,6 +371,7 @@ class _$EnrollmentImpl extends _Enrollment {
   @override
   final String? remarks;
   @override
+  @JsonKey(includeToJson: false)
   final Course? course;
   @override
   @JsonKey(name: 'created_at')
@@ -462,7 +464,7 @@ abstract class _Enrollment extends Enrollment {
     @JsonKey(name: 'hostel_opted') final bool hostelOpted,
     @JsonKey(name: 'mess_opted') final bool messOpted,
     final String? remarks,
-    final Course? course,
+    @JsonKey(includeToJson: false) final Course? course,
     @JsonKey(name: 'created_at') final dynamic createdAt,
   }) = _$EnrollmentImpl;
   const _Enrollment._() : super._();
@@ -504,6 +506,7 @@ abstract class _Enrollment extends Enrollment {
   @override
   String? get remarks;
   @override
+  @JsonKey(includeToJson: false)
   Course? get course;
   @override
   @JsonKey(name: 'created_at')

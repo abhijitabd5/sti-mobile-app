@@ -20,18 +20,22 @@ class AppColors {
   // ─────────────────────────────────────────────────────────────────────────────
   // BRAND
   // ─────────────────────────────────────────────────────────────────────────────
-  static const Color primary    = Color(0xFF2563EB); // Blue 600 — same in both modes
+  static const Color primary = Color(
+    0xFF2563EB,
+  ); // Blue 600 — same in both modes
   static const Color primaryDim = Color(0xFF1D4ED8); // Blue 700 — hover/pressed
 
   // ─────────────────────────────────────────────────────────────────────────────
   // LIGHT MODE — Raw tokens
   // ─────────────────────────────────────────────────────────────────────────────
-  static const Color _lightBg          = Color(0xFFF8FAFC); // Slate 50
-  static const Color _lightSurface     = Color(0xFFFFFFFF); // White
-  static const Color _lightBorder      = Color(0xFFE2E8F0); // Slate 200
+  static const Color _lightBg = Color(0xFFF8FAFC); // Slate 50
+  static const Color _lightSurface = Color(0xFFFFFFFF); // White
+  static const Color _lightBorder = Color(0xFFE2E8F0); // Slate 200
   static const Color _lightBorderLight = Color(0xFFF1F5F9); // Slate 100
 
-  static const Color _lightText1 = Color(0xFF0F172A); // Slate 900 — primary text
+  static const Color _lightText1 = Color(
+    0xFF0F172A,
+  ); // Slate 900 — primary text
   static const Color _lightText2 = Color(0xFF334155); // Slate 700 — description
   static const Color _lightText3 = Color(0xFF64748B); // Slate 500 — label
   static const Color _lightText4 = Color(0xFF94A3B8); // Slate 400 — metadata
@@ -39,9 +43,9 @@ class AppColors {
   // ─────────────────────────────────────────────────────────────────────────────
   // DARK MODE — Raw tokens
   // ─────────────────────────────────────────────────────────────────────────────
-  static const Color _darkBg          = Color(0xFF0B1120); // Deep navy
-  static const Color _darkSurface     = Color(0xFF131C30); // Card surface
-  static const Color _darkBorder      = Color(0xFF1E2D45); // Subtle border
+  static const Color _darkBg = Color(0xFF0B1120); // Deep navy
+  static const Color _darkSurface = Color(0xFF131C30); // Card surface
+  static const Color _darkBorder = Color(0xFF1E2D45); // Subtle border
   static const Color _darkBorderLight = Color(0xFF172033); // Even subtler
 
   static const Color _darkText1 = Color(0xFFF1F5F9); // Slate 100 — primary text

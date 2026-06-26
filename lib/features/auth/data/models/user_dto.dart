@@ -16,8 +16,9 @@ class UserDto with _$UserDto {
     @JsonKey(name: 'profile_image') String? profileImage,
     @JsonKey(name: 'last_login_at') String? lastLoginAt,
   }) = _UserDto;
-  
-  factory UserDto.fromJson(Map<String, dynamic> json) => _$UserDtoFromJson(json);
+
+  factory UserDto.fromJson(Map<String, dynamic> json) =>
+      _$UserDtoFromJson(json);
 }
 
 // Extension to convert DTO to Entity

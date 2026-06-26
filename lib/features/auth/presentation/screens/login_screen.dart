@@ -17,15 +17,15 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _formKey         = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
   final _loginController = TextEditingController();
-  final _passController  = TextEditingController();
-  final _loginFocus      = FocusNode();
-  final _passFocus       = FocusNode();
+  final _passController = TextEditingController();
+  final _loginFocus = FocusNode();
+  final _passFocus = FocusNode();
 
   bool _obscurePassword = true;
-  bool _autoValidate    = false;
-  bool _isNavigating    = false;
+  bool _autoValidate = false;
+  bool _isNavigating = false;
 
   @override
   void initState() {
@@ -97,18 +97,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Icon(Icons.construction_rounded, color: Colors.white, size: 30),
+          child: const Icon(
+            Icons.construction_rounded,
+            color: Colors.white,
+            size: 30,
+          ),
         ),
         const SizedBox(height: 16),
         Text(
           AppConstants.appName,
-          style: AppTextStyles.heading.copyWith(color: AppColors.textPrimary(context)),
+          style: AppTextStyles.heading.copyWith(
+            color: AppColors.textPrimary(context),
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 4),
         Text(
           'Admin Panel',
-          style: AppTextStyles.label.copyWith(color: AppColors.textLabel(context)),
+          style: AppTextStyles.label.copyWith(
+            color: AppColors.textLabel(context),
+          ),
         ),
       ],
     );
@@ -124,7 +132,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
       child: Form(
         key: _formKey,
-        autovalidateMode: _autoValidate ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
+        autovalidateMode: _autoValidate
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
         child: AutofillGroup(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +143,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 4),
               Text(
                 'Enter your registered mobile number and password.',
-                style: AppTextStyles.description.copyWith(color: AppColors.textLabel(context)),
+                style: AppTextStyles.description.copyWith(
+                  color: AppColors.textLabel(context),
+                ),
               ),
               const SizedBox(height: 24),
               _buildFieldLabel(context, 'Mobile Number or Username'),
@@ -153,7 +165,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _buildFieldLabel(BuildContext context, String text) {
-    return Text(text, style: AppTextStyles.label.copyWith(color: AppColors.textLabel(context)));
+    return Text(
+      text,
+      style: AppTextStyles.label.copyWith(color: AppColors.textLabel(context)),
+    );
   }
 
   Widget _buildLoginField(BuildContext context) {
@@ -162,12 +177,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       focusNode: _loginFocus,
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.next,
-      autofillHints: const [AutofillHints.username, AutofillHints.telephoneNumber],
-      style: AppTextStyles.infoValue.copyWith(color: AppColors.textPrimary(context)),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9a-zA-Z@._+-]'))],
+      autofillHints: const [
+        AutofillHints.username,
+        AutofillHints.telephoneNumber,
+      ],
+      style: AppTextStyles.infoValue.copyWith(
+        color: AppColors.textPrimary(context),
+      ),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp(r'[0-9a-zA-Z@._+-]')),
+      ],
       onFieldSubmitted: (_) => _passFocus.requestFocus(),
       validator: _validateLogin,
-      decoration: _fieldDecoration(context, hint: 'Enter mobile number or username', prefixIcon: Icons.person_outline_rounded),
+      decoration: _fieldDecoration(
+        context,
+        hint: 'Enter mobile number or username',
+        prefixIcon: Icons.person_outline_rounded,
+      ),
     );
   }
 
@@ -179,7 +205,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       autocorrect: false,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.password],
-      style: AppTextStyles.infoValue.copyWith(color: AppColors.textPrimary(context)),
+      style: AppTextStyles.infoValue.copyWith(
+        color: AppColors.textPrimary(context),
+      ),
       onFieldSubmitted: (_) => _handleLogin(),
       validator: Validators.password,
       decoration: _fieldDecoration(
@@ -187,7 +215,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         hint: 'Enter password',
         prefixIcon: Icons.lock_outline_rounded,
         suffix: IconButton(
-          icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20, color: AppColors.textLabel(context)),
+          icon: Icon(
+            _obscurePassword
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            size: 20,
+            color: AppColors.textLabel(context),
+          ),
           onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
         ),
       ),
@@ -206,11 +240,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           disabledBackgroundColor: AppColors.primary.withOpacity(0.5),
           disabledForegroundColor: Colors.white70,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         child: authState.isLoading
-            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : Text('Sign In', style: AppTextStyles.subheading.copyWith(fontSize: 15, color: Colors.white)),
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : Text(
+                'Sign In',
+                style: AppTextStyles.subheading.copyWith(
+                  fontSize: 15,
+                  color: Colors.white,
+                ),
+              ),
       ),
     );
   }
@@ -218,28 +267,65 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildFooter(BuildContext context) {
     return Column(
       children: [
-        Text('v${AppConstants.appVersion}', style: AppTextStyles.metadata.copyWith(color: AppColors.textMuted(context))),
+        Text(
+          'v${AppConstants.appVersion}',
+          style: AppTextStyles.metadata.copyWith(
+            color: AppColors.textMuted(context),
+          ),
+        ),
         const SizedBox(height: 4),
-        Text('© ${DateTime.now().year} ${AppConstants.appName}', style: AppTextStyles.metadata.copyWith(color: AppColors.textMuted(context))),
+        Text(
+          '© ${DateTime.now().year} ${AppConstants.appName}',
+          style: AppTextStyles.metadata.copyWith(
+            color: AppColors.textMuted(context),
+          ),
+        ),
       ],
     );
   }
 
-  InputDecoration _fieldDecoration(BuildContext context, {required String hint, required IconData prefixIcon, Widget? suffix}) {
+  InputDecoration _fieldDecoration(
+    BuildContext context, {
+    required String hint,
+    required IconData prefixIcon,
+    Widget? suffix,
+  }) {
     final borderRadius = BorderRadius.circular(12);
     return InputDecoration(
       hintText: hint,
-      hintStyle: AppTextStyles.label.copyWith(color: AppColors.textMuted(context), fontWeight: FontWeight.w400),
-      prefixIcon: Icon(prefixIcon, size: 20, color: AppColors.textLabel(context)),
+      hintStyle: AppTextStyles.label.copyWith(
+        color: AppColors.textMuted(context),
+        fontWeight: FontWeight.w400,
+      ),
+      prefixIcon: Icon(
+        prefixIcon,
+        size: 20,
+        color: AppColors.textLabel(context),
+      ),
       suffixIcon: suffix,
       filled: true,
       fillColor: AppColors.background(context),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: OutlineInputBorder(borderRadius: borderRadius, borderSide: BorderSide(color: AppColors.border(context))),
-      enabledBorder: OutlineInputBorder(borderRadius: borderRadius, borderSide: BorderSide(color: AppColors.border(context))),
-      focusedBorder: OutlineInputBorder(borderRadius: borderRadius, borderSide: BorderSide(color: AppColors.primary, width: 1.5)),
-      errorBorder: OutlineInputBorder(borderRadius: borderRadius, borderSide: const BorderSide(color: Color(0xFFDC2626))),
-      focusedErrorBorder: OutlineInputBorder(borderRadius: borderRadius, borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5)),
+      border: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide: BorderSide(color: AppColors.border(context)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide: BorderSide(color: AppColors.border(context)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide: const BorderSide(color: Color(0xFFDC2626)),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: borderRadius,
+        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5),
+      ),
       errorStyle: AppTextStyles.warningCritical.copyWith(height: 1.4),
     );
   }
@@ -252,7 +338,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
     FocusScope.of(context).unfocus();
     try {
-      await ref.read(authStateNotifierProvider.notifier).login(_loginController.text.trim(), _passController.text);
+      await ref
+          .read(authStateNotifierProvider.notifier)
+          .login(_loginController.text.trim(), _passController.text);
       // Navigation is handled by the state listener
     } catch (e) {
       LoggerService.error('Login failed in UI', e);
@@ -262,7 +350,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void _showErrorSnackbar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: AppTextStyles.description.copyWith(color: Colors.white)),
+        content: Text(
+          message,
+          style: AppTextStyles.description.copyWith(color: Colors.white),
+        ),
         backgroundColor: const Color(0xFFDC2626),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -275,7 +366,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final input = (value ?? '').trim();
     if (input.isEmpty) return 'Mobile number or username is required';
     final isNumeric = RegExp(r'^\d+$').hasMatch(input);
-    if (isNumeric && input.replaceAll(RegExp(r'\D'), '').length < 10) return 'Please enter a valid 10-digit mobile number';
+    if (isNumeric && input.replaceAll(RegExp(r'\D'), '').length < 10)
+      return 'Please enter a valid 10-digit mobile number';
     return null;
   }
 
@@ -283,6 +375,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted || _isNavigating) return;
     _isNavigating = true;
     LoggerService.info('LoginScreen: Navigating to Dashboard');
-    Navigator.of(context).pushNamedAndRemoveUntil(AppRouter.dashboard, (_) => false);
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRouter.dashboard, (_) => false);
   }
 }

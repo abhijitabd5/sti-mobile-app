@@ -13,22 +13,19 @@ abstract class AuthRemoteDataSource {
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final Dio _dio = DioClient.instance;
-  
+
   @override
   Future<LoginResponseDto> login(String login, String password) async {
     try {
       LoggerService.info('AuthRemoteDataSource: Attempting login');
-      
+
       final response = await _dio.post(
         ApiEndpoints.login,
-        data: {
-          'login': login,
-          'password': password,
-        },
+        data: {'login': login, 'password': password},
       );
-      
+
       LoggerService.info('AuthRemoteDataSource: Login response received');
-      
+
       final data = response.data;
       if (data is Map<String, dynamic>) {
         return LoginResponseDto.fromJson(data);
@@ -43,14 +40,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       rethrow;
     }
   }
-  
+
   @override
   Future<void> logout() async {
     try {
       LoggerService.info('AuthRemoteDataSource: Attempting logout');
-      
+
       await _dio.post(ApiEndpoints.logout);
-      
+
       LoggerService.info('AuthRemoteDataSource: Logout successful');
     } on DioException catch (e) {
       LoggerService.error('AuthRemoteDataSource: Logout failed', e);
@@ -60,16 +57,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       rethrow;
     }
   }
-  
+
   @override
   Future<UserDto> getProfile() async {
     try {
       LoggerService.info('AuthRemoteDataSource: Fetching user profile');
-      
+
       final response = await _dio.get(ApiEndpoints.profile);
-      
+
       LoggerService.info('AuthRemoteDataSource: Profile response received');
-      
+
       // Handle different response formats
       final data = response.data;
       if (data is Map<String, dynamic>) {
@@ -89,7 +86,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       LoggerService.error('AuthRemoteDataSource: Get profile failed', e);
       rethrow;
     } catch (e) {
-      LoggerService.error('AuthRemoteDataSource: Unexpected get profile error', e);
+      LoggerService.error(
+        'AuthRemoteDataSource: Unexpected get profile error',
+        e,
+      );
       rethrow;
     }
   }

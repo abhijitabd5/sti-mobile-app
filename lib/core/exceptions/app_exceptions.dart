@@ -2,9 +2,9 @@
 abstract class AppException implements Exception {
   final String message;
   final String? code;
-  
+
   const AppException(this.message, [this.code]);
-  
+
   @override
   String toString() => 'AppException: $message';
 }
@@ -15,13 +15,13 @@ class NetworkException extends AppException {
 }
 
 class ConnectionTimeoutException extends NetworkException {
-  const ConnectionTimeoutException() 
-      : super('Connection timeout. Please check your internet connection.');
+  const ConnectionTimeoutException()
+    : super('Connection timeout. Please check your internet connection.');
 }
 
 class NoInternetException extends NetworkException {
-  const NoInternetException() 
-      : super('No internet connection. Please check your network.');
+  const NoInternetException()
+    : super('No internet connection. Please check your network.');
 }
 
 // Authentication exceptions
@@ -30,13 +30,16 @@ class AuthException extends AppException {
 }
 
 class UnauthorizedException extends AuthException {
-  const UnauthorizedException() 
-      : super('Session expired. Please login again.', '401');
+  const UnauthorizedException()
+    : super('Session expired. Please login again.', '401');
 }
 
 class ForbiddenException extends AuthException {
-  const ForbiddenException() 
-      : super('Access denied. You don\'t have permission to perform this action.', '403');
+  const ForbiddenException()
+    : super(
+        'Access denied. You don\'t have permission to perform this action.',
+        '403',
+      );
 }
 
 // Server exceptions
@@ -45,30 +48,27 @@ class ServerException extends AppException {
 }
 
 class BadRequestException extends ServerException {
-  const BadRequestException(String message) 
-      : super(message, '400');
+  const BadRequestException(String message) : super(message, '400');
 }
 
 class NotFoundException extends ServerException {
-  const NotFoundException(String message) 
-      : super(message, '404');
+  const NotFoundException(String message) : super(message, '404');
 }
 
 class ConflictException extends ServerException {
-  const ConflictException(String message) 
-      : super(message, '409');
+  const ConflictException(String message) : super(message, '409');
 }
 
 class ValidationException extends ServerException {
   final Map<String, String> errors;
-  
-  const ValidationException(String message, this.errors) 
-      : super(message, '422');
+
+  const ValidationException(String message, this.errors)
+    : super(message, '422');
 }
 
 class InternalServerException extends ServerException {
-  const InternalServerException() 
-      : super('Server error occurred. Please try again later.', '500');
+  const InternalServerException()
+    : super('Server error occurred. Please try again later.', '500');
 }
 
 // Data exceptions
@@ -77,13 +77,12 @@ class DataException extends AppException {
 }
 
 class ParseException extends DataException {
-  const ParseException(String message) 
-      : super('Failed to parse data: $message');
+  const ParseException(String message)
+    : super('Failed to parse data: $message');
 }
 
 class CacheException extends DataException {
-  const CacheException(String message) 
-      : super('Cache error: $message');
+  const CacheException(String message) : super('Cache error: $message');
 }
 
 // Storage exceptions
@@ -92,8 +91,8 @@ class StorageException extends AppException {
 }
 
 class SecureStorageException extends StorageException {
-  const SecureStorageException(String message) 
-      : super('Secure storage error: $message');
+  const SecureStorageException(String message)
+    : super('Secure storage error: $message');
 }
 
 // Business logic exceptions
@@ -102,6 +101,5 @@ class BusinessLogicException extends AppException {
 }
 
 class InvalidOperationException extends BusinessLogicException {
-  const InvalidOperationException(String message) 
-      : super(message);
+  const InvalidOperationException(String message) : super(message);
 }

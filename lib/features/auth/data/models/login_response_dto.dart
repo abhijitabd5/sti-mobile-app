@@ -11,8 +11,9 @@ class LoginResponseDto with _$LoginResponseDto {
     String? message,
     required LoginDataDto data,
   }) = _LoginResponseDto;
-  
-  factory LoginResponseDto.fromJson(Map<String, dynamic> json) => _$LoginResponseDtoFromJson(json);
+
+  factory LoginResponseDto.fromJson(Map<String, dynamic> json) =>
+      _$LoginResponseDtoFromJson(json);
 }
 
 @freezed
@@ -22,7 +23,8 @@ class LoginDataDto with _$LoginDataDto {
     required AuthTokensDto tokens,
   }) = _LoginDataDto;
 
-  factory LoginDataDto.fromJson(Map<String, dynamic> json) => _$LoginDataDtoFromJson(json);
+  factory LoginDataDto.fromJson(Map<String, dynamic> json) =>
+      _$LoginDataDtoFromJson(json);
 }
 
 @freezed
@@ -33,5 +35,6 @@ class AuthTokensDto with _$AuthTokensDto {
     @JsonKey(name: 'token_type') @Default('Bearer') String tokenType,
   }) = _AuthTokensDto;
 
-  factory AuthTokensDto.fromJson(Map<String, dynamic> json) => _$AuthTokensDtoFromJson(json);
+  factory AuthTokensDto.fromJson(Map<String, dynamic> json) =>
+      _$AuthTokensDtoFromJson(json);
 }

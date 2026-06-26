@@ -3,14 +3,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-enum AppTextFieldType {
-  text,
-  email,
-  password,
-  phone,
-  number,
-  multiline,
-}
+enum AppTextFieldType { text, email, password, phone, number, multiline }
 
 class AppTextField extends StatefulWidget {
   final String? label;
@@ -40,7 +33,7 @@ class AppTextField extends StatefulWidget {
   final bool autofocus;
   final String? autofillHints;
   final Color? fillColor;
-  
+
   const AppTextField({
     super.key,
     this.label,
@@ -71,7 +64,7 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.fillColor,
   });
-  
+
   // Email field constructor
   const AppTextField.email({
     super.key,
@@ -102,7 +95,7 @@ class AppTextField extends StatefulWidget {
        inputFormatters = null,
        textCapitalization = TextCapitalization.none,
        autofillHints = AutofillHints.email;
-  
+
   // Password field constructor
   const AppTextField.password({
     super.key,
@@ -133,7 +126,7 @@ class AppTextField extends StatefulWidget {
        inputFormatters = null,
        textCapitalization = TextCapitalization.none,
        autofillHints = AutofillHints.password;
-  
+
   // Phone field constructor
   const AppTextField.phone({
     super.key,
@@ -164,7 +157,7 @@ class AppTextField extends StatefulWidget {
        inputFormatters = null,
        textCapitalization = TextCapitalization.none,
        autofillHints = AutofillHints.telephoneNumber;
-  
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
@@ -173,14 +166,15 @@ class _AppTextFieldState extends State<AppTextField> {
   bool _obscureText = true;
   late TextEditingController _controller;
   late FocusNode _focusNode;
-  
+
   @override
   void initState() {
     super.initState();
-    _controller = widget.controller ?? TextEditingController(text: widget.initialValue);
+    _controller =
+        widget.controller ?? TextEditingController(text: widget.initialValue);
     _focusNode = widget.focusNode ?? FocusNode();
   }
-  
+
   @override
   void dispose() {
     if (widget.controller == null) {
@@ -191,7 +185,7 @@ class _AppTextFieldState extends State<AppTextField> {
     }
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -228,15 +222,23 @@ class _AppTextFieldState extends State<AppTextField> {
           enabled: widget.enabled,
           readOnly: widget.readOnly,
           autofocus: widget.autofocus,
-          obscureText: widget.type == AppTextFieldType.password ? _obscureText : false,
+          obscureText: widget.type == AppTextFieldType.password
+              ? _obscureText
+              : false,
           keyboardType: _getKeyboardType(),
-          textInputAction: widget.textInputAction ?? _getDefaultTextInputAction(),
+          textInputAction:
+              widget.textInputAction ?? _getDefaultTextInputAction(),
           textCapitalization: widget.textCapitalization,
-          maxLines: widget.type == AppTextFieldType.password ? 1 : (widget.maxLines ?? _getDefaultMaxLines()),
+          maxLines: widget.type == AppTextFieldType.password
+              ? 1
+              : (widget.maxLines ?? _getDefaultMaxLines()),
           minLines: widget.minLines,
           maxLength: widget.maxLength,
-          inputFormatters: widget.inputFormatters ?? _getDefaultInputFormatters(),
-          autofillHints: widget.autofillHints != null ? [widget.autofillHints!] : null,
+          inputFormatters:
+              widget.inputFormatters ?? _getDefaultInputFormatters(),
+          autofillHints: widget.autofillHints != null
+              ? [widget.autofillHints!]
+              : null,
           style: AppTextStyles.infoValue.copyWith(
             color: AppColors.textPrimary(context),
           ),
@@ -248,61 +250,65 @@ class _AppTextFieldState extends State<AppTextField> {
 
   InputDecoration _fieldDecoration(BuildContext context) {
     final borderRadius = BorderRadius.circular(12);
-    final borderColor  = AppColors.border(context);
-    final focusColor   = AppColors.primary;
-    final errorColor   = const Color(0xFFDC2626);
+    final borderColor = AppColors.border(context);
+    final focusColor = AppColors.primary;
+    final errorColor = const Color(0xFFDC2626);
 
     return InputDecoration(
-      hintText:  widget.hint,
+      hintText: widget.hint,
       hintStyle: AppTextStyles.label.copyWith(
         color: AppColors.textMuted(context),
         fontWeight: FontWeight.w400,
       ),
       helperText: widget.helperText,
-      helperStyle: AppTextStyles.metadata.copyWith(color: AppColors.textMuted(context)),
+      helperStyle: AppTextStyles.metadata.copyWith(
+        color: AppColors.textMuted(context),
+      ),
       errorText: widget.errorText,
-      prefixIcon: widget.prefixIcon != null 
+      prefixIcon: widget.prefixIcon != null
           ? Padding(padding: const EdgeInsets.all(12), child: widget.prefixIcon)
           : _getDefaultPrefixIcon(context),
       suffixIcon: _buildSuffixIcon(context),
-      filled:          true,
-      fillColor:       widget.fillColor ?? AppColors.background(context),
-      contentPadding:  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      filled: true,
+      fillColor: widget.fillColor ?? AppColors.background(context),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       // Default border
       border: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide:   BorderSide(color: borderColor),
+        borderSide: BorderSide(color: borderColor),
       ),
       // Enabled (idle)
       enabledBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide:   BorderSide(color: borderColor),
+        borderSide: BorderSide(color: borderColor),
       ),
       // Focused
       focusedBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide:   BorderSide(color: focusColor, width: 1.5),
+        borderSide: BorderSide(color: focusColor, width: 1.5),
       ),
       // Error
       errorBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide:   BorderSide(color: errorColor),
+        borderSide: BorderSide(color: errorColor),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide:   BorderSide(color: errorColor, width: 1.5),
+        borderSide: BorderSide(color: errorColor, width: 1.5),
       ),
       // Error text style
       errorStyle: AppTextStyles.warningCritical.copyWith(height: 1.4),
       counterText: widget.maxLength != null ? null : '',
     );
   }
-  
+
   Widget? _buildSuffixIcon(BuildContext context) {
     if (widget.type == AppTextFieldType.password) {
       return IconButton(
         icon: Icon(
-          _obscureText ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          _obscureText
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
           size: 20,
           color: AppColors.textLabel(context),
         ),
@@ -315,7 +321,7 @@ class _AppTextFieldState extends State<AppTextField> {
     }
     return widget.suffixIcon;
   }
-  
+
   Widget? _getDefaultPrefixIcon(BuildContext context) {
     IconData? iconData;
     switch (widget.type) {
@@ -336,7 +342,7 @@ class _AppTextFieldState extends State<AppTextField> {
     }
     return Icon(iconData, size: 20, color: AppColors.textLabel(context));
   }
-  
+
   TextInputType _getKeyboardType() {
     switch (widget.type) {
       case AppTextFieldType.email:
@@ -351,7 +357,7 @@ class _AppTextFieldState extends State<AppTextField> {
         return TextInputType.text;
     }
   }
-  
+
   TextInputAction _getDefaultTextInputAction() {
     switch (widget.type) {
       case AppTextFieldType.multiline:
@@ -360,7 +366,7 @@ class _AppTextFieldState extends State<AppTextField> {
         return TextInputAction.next;
     }
   }
-  
+
   int _getDefaultMaxLines() {
     switch (widget.type) {
       case AppTextFieldType.multiline:
@@ -369,17 +375,13 @@ class _AppTextFieldState extends State<AppTextField> {
         return 1;
     }
   }
-  
+
   List<TextInputFormatter>? _getDefaultInputFormatters() {
     switch (widget.type) {
       case AppTextFieldType.phone:
-        return [
-          FilteringTextInputFormatter.digitsOnly,
-        ];
+        return [FilteringTextInputFormatter.digitsOnly];
       case AppTextFieldType.number:
-        return [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-        ];
+        return [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
       default:
         return null;
     }

@@ -15,11 +15,15 @@ final _privateConstructorUsedError = UnsupportedError(
   'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
 );
 
+Course _$CourseFromJson(Map<String, dynamic> json) {
+  return _Course.fromJson(json);
+}
+
 /// @nodoc
 mixin _$Course {
-  @JsonKey(name: 'course_id')
+  @JsonKey(name: 'course_id', readValue: _readId)
   int get id => throw _privateConstructorUsedError;
-  @JsonKey(name: 'title')
+  @JsonKey(name: 'title', readValue: _readTitle)
   String get name => throw _privateConstructorUsedError;
   String get description => throw _privateConstructorUsedError;
   @JsonKey(name: 'base_fee')
@@ -35,6 +39,9 @@ mixin _$Course {
   @JsonKey(name: 'created_at')
   dynamic get createdAt => throw _privateConstructorUsedError;
 
+  /// Serializes this Course to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
   /// Create a copy of Course
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -47,8 +54,8 @@ abstract class $CourseCopyWith<$Res> {
       _$CourseCopyWithImpl<$Res, Course>;
   @useResult
   $Res call({
-    @JsonKey(name: 'course_id') int id,
-    @JsonKey(name: 'title') String name,
+    @JsonKey(name: 'course_id', readValue: _readId) int id,
+    @JsonKey(name: 'title', readValue: _readTitle) String name,
     String description,
     @JsonKey(name: 'base_fee') dynamic baseFee,
     @JsonKey(name: 'discount_percentage') dynamic discountPercentage,
@@ -137,8 +144,8 @@ abstract class _$$CourseImplCopyWith<$Res> implements $CourseCopyWith<$Res> {
   @override
   @useResult
   $Res call({
-    @JsonKey(name: 'course_id') int id,
-    @JsonKey(name: 'title') String name,
+    @JsonKey(name: 'course_id', readValue: _readId) int id,
+    @JsonKey(name: 'title', readValue: _readTitle) String name,
     String description,
     @JsonKey(name: 'base_fee') dynamic baseFee,
     @JsonKey(name: 'discount_percentage') dynamic discountPercentage,
@@ -217,11 +224,11 @@ class __$$CourseImplCopyWithImpl<$Res>
 }
 
 /// @nodoc
-
+@JsonSerializable()
 class _$CourseImpl extends _Course {
   const _$CourseImpl({
-    @JsonKey(name: 'course_id') required this.id,
-    @JsonKey(name: 'title') required this.name,
+    @JsonKey(name: 'course_id', readValue: _readId) required this.id,
+    @JsonKey(name: 'title', readValue: _readTitle) required this.name,
     this.description = '',
     @JsonKey(name: 'base_fee') this.baseFee,
     @JsonKey(name: 'discount_percentage') this.discountPercentage = 0,
@@ -231,11 +238,14 @@ class _$CourseImpl extends _Course {
     @JsonKey(name: 'created_at') this.createdAt,
   }) : super._();
 
+  factory _$CourseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CourseImplFromJson(json);
+
   @override
-  @JsonKey(name: 'course_id')
+  @JsonKey(name: 'course_id', readValue: _readId)
   final int id;
   @override
-  @JsonKey(name: 'title')
+  @JsonKey(name: 'title', readValue: _readTitle)
   final String name;
   @override
   @JsonKey()
@@ -285,6 +295,7 @@ class _$CourseImpl extends _Course {
             const DeepCollectionEquality().equals(other.createdAt, createdAt));
   }
 
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
     runtimeType,
@@ -306,12 +317,17 @@ class _$CourseImpl extends _Course {
   @pragma('vm:prefer-inline')
   _$$CourseImplCopyWith<_$CourseImpl> get copyWith =>
       __$$CourseImplCopyWithImpl<_$CourseImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CourseImplToJson(this);
+  }
 }
 
 abstract class _Course extends Course {
   const factory _Course({
-    @JsonKey(name: 'course_id') required final int id,
-    @JsonKey(name: 'title') required final String name,
+    @JsonKey(name: 'course_id', readValue: _readId) required final int id,
+    @JsonKey(name: 'title', readValue: _readTitle) required final String name,
     final String description,
     @JsonKey(name: 'base_fee') final dynamic baseFee,
     @JsonKey(name: 'discount_percentage') final dynamic discountPercentage,
@@ -322,11 +338,13 @@ abstract class _Course extends Course {
   }) = _$CourseImpl;
   const _Course._() : super._();
 
+  factory _Course.fromJson(Map<String, dynamic> json) = _$CourseImpl.fromJson;
+
   @override
-  @JsonKey(name: 'course_id')
+  @JsonKey(name: 'course_id', readValue: _readId)
   int get id;
   @override
-  @JsonKey(name: 'title')
+  @JsonKey(name: 'title', readValue: _readTitle)
   String get name;
   @override
   String get description;
